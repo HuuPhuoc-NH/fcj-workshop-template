@@ -6,8 +6,6 @@ chapter: false
 pre: " <b> 5.2. </b> "
 ---
 
-# ĐIỀU KIỆN TIÊN QUYẾT
-
 Trước khi provision từng dịch vụ AWS trong các mục `5.3` → `5.9`, hãy kiểm tra tài khoản, network nền, quyền IAM và công cụ cần thiết.
 
 ## 1. AWS Account, Region và quyền IAM

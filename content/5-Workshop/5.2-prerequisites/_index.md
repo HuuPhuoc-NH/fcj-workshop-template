@@ -6,8 +6,6 @@ chapter: false
 pre: " <b> 5.2. </b> "
 ---
 
-# PREREQUISITES
-
 Before provisioning each AWS service in sections `5.3` → `5.9`, verify that the following account, baseline networking, IAM permission, and tooling prerequisites are in place.
 
 ## 1. AWS Account, Region & IAM Permissions
