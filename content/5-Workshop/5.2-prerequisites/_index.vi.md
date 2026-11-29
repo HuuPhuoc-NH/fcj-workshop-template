@@ -6,45 +6,60 @@ chapter: false
 pre: " <b> 5.2. </b> "
 ---
 
-# Điều kiện tiên quyết và phạm vi môi trường
+# ĐIỀU KIỆN TIÊN QUYẾT
 
-## Region và tài khoản
+Trước khi tạo từng dịch vụ AWS trong các mục **5.3 → 5.9**, hãy kiểm tra tài khoản, network nền, quyền IAM và các công cụ local đã sẵn sàng.
 
-Các tài nguyên AWS hiện tại nằm ở `ap-southeast-1` (Asia Pacific — Singapore). Trước khi chụp minh chứng, hãy kiểm tra Region trên thanh đầu của AWS Console để tránh ghi nhầm sang môi trường khác.
+## 1. AWS Account, Region và quyền IAM
 
-> **Vị trí chờ ảnh — `5.2-01-region-and-account.png`**  
-> Chụp phần header của AWS Console có Region Singapore. Che account number nếu ảnh hiển thị thông tin này.
+- **AWS Account:** Tài khoản AWS đang hoạt động, có budget riêng cho dự án và có cảnh báo chi phí.
+- **Target AWS Region:** `ap-southeast-1` (Asia Pacific — Singapore), phù hợp với người dùng của nhóm tại Việt Nam.
+- **Deployment Permissions:** IAM user hoặc role có quyền tối thiểu cần thiết cho Cognito, RDS, SQS, SSM, CloudWatch, SNS, Budgets, IAM, S3, EC2 và Bedrock. Không dùng AWS Root Account cho thao tác hằng ngày.
+- **Amazon Bedrock Model Access:** Xác nhận model hoặc inference profile được nhóm phê duyệt đã được bật ở Region cần dùng trước khi test sinh câu hỏi. Model ID phải khớp cấu hình backend.
+- **GitHub OIDC:** Repository phải được frontend/backend deployment role trust. Trust policy phải giới hạn repository, branch và workflow.
 
-## Các tài nguyên cần có
+> **Info**  
+> Repository này public. Không đưa account ID, access key, password, client secret, connection string, public IP hoặc full ARN chưa che vào ảnh hay Markdown.
 
-- VPC cùng subnet và security group.
-- EC2 chạy backend API và worker.
-- Systems Manager Fleet Manager hoặc Session Manager để truy cập EC2.
-- RDS PostgreSQL.
-- S3 bucket cho frontend release và backend artifact.
-- Cognito User Pool và App Client.
-- IAM role cho EC2 và GitHub Actions OIDC.
-- SSM Parameter Store hoặc nguồn cấu hình runtime được quản lý.
-- SQS queue cho AI job bất đồng bộ khi worker được bật.
-- CloudWatch log, metric và alarm; SNS có thể gửi thông báo alarm.
+## 2. Baseline VPC và Compute Infrastructure
 
-## Điều kiện về repository và deploy
+Kiểm tra các tài nguyên network nền tại `ap-southeast-1`:
 
-Source code được lưu trong GitHub. GitHub Actions build frontend, backend và dùng repository variables cho các cấu hình không nhạy cảm. Giá trị nhạy cảm phải nằm trong secret hoặc hệ thống cấu hình được quản lý, không được commit vào Markdown hay source code.
+- **VPC:** VPC của dự án với CIDR và route table đã được duyệt.
+- **Private subnet:** Subnet dành cho RDS và các resource không nên truy cập trực tiếp từ Internet.
+- **Public application subnet:** Subnet cho EC2 demo, Elastic IP, Nginx, frontend fallback, API và worker.
+- **RDS security group:** Chỉ cho phép PostgreSQL TCP `5432` từ backend EC2 security group.
+- **EC2 security group:** Chỉ mở các đường HTTP/HTTPS cần thiết. Port SSH `22` nên đóng khi quản trị bằng Systems Manager Session Manager.
+- **Compute:** EC2 đang chạy, có instance profile và đã đăng ký Online Managed Node trên Systems Manager.
+- **Database:** RDS PostgreSQL đang Available và truy cập được từ backend path.
 
-Deployment role phải trust GitHub OIDC provider với điều kiện giới hạn repository, branch và workflow. EC2 phải có instance profile chỉ chứa các quyền AWS cần thiết cho ứng dụng đang chạy.
+> **Vị trí chờ ảnh — `5.2-01-region-and-resources.png`**  
+> Chụp Region cùng các resource VPC/EC2/RDS chính. Che account ID, public IP, private hostname và full ARN.
 
-## Quy tắc an toàn khi chụp minh chứng
+## 3. CLI và công cụ phát triển local
 
-1. Không để lộ password, access key, client secret, token, connection string hoặc secret value.
-2. Che account ID, email, public IP và full ARN nếu ảnh không bắt buộc phải hiển thị.
-3. Không stop, reboot, delete hoặc thay đổi resource dùng chung chỉ để chụp ảnh.
-4. Ưu tiên các trang console chỉ đọc.
-5. Thông tin nào không cần để chứng minh bước thực hiện thì crop hoặc che lại.
+Cài và kiểm tra các công cụ sau, hoặc dùng AWS CloudShell:
 
-## Danh sách bằng chứng cần chụp
+```bash
+# Kiểm tra AWS CLI v2 và identity đang dùng
+aws --version
+aws sts get-caller-identity
 
-- [ ] Region Singapore hiển thị.
-- [ ] EC2, RDS, S3, Cognito và Systems Manager có trong môi trường cần dùng.
-- [ ] Tên repository và workflow hiển thị nhưng không có secret value.
-- [ ] Không ảnh nào chứa credential hoặc cấu hình nhạy cảm.
+# Kiểm tra Git, .NET 10 SDK và Node.js của dự án
+git --version
+dotnet --version
+node --version
+```
+
+> **Info**  
+> Cấu hình AWS CLI bằng profile không phải root hoặc dùng IAM Identity Center/SSO. Region mặc định nên là `ap-southeast-1`. Không dán access key vào Workshop, ảnh terminal, GitHub hoặc source code.
+
+## 4. Repository và checklist minh chứng
+
+- [ ] Repository GitHub được team truy cập.
+- [ ] Frontend/backend workflow tồn tại và dùng đúng tên variable.
+- [ ] Cognito, RDS, SQS, SSM, CloudWatch, SNS, S3, EC2, IAM và Bedrock ở đúng Region hoặc đã có quyết định cross-Region rõ ràng.
+- [ ] EC2 đang Running và Systems Manager đang Online.
+- [ ] RDS đang Available.
+- [ ] Ảnh kiến trúc dự án đã sẵn sàng cho mục 5.1.
+- [ ] Tất cả ảnh minh chứng đã được che thông tin nhạy cảm trước khi upload.
