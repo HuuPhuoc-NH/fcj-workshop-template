@@ -32,10 +32,6 @@ Ensure the foundational network resources exist in `ap-southeast-1`:
   - **EC2 Security Group:** allows only the required HTTP/HTTPS paths. SSH port `22` remains closed because administration uses SSM Session Manager.
 - **Compute:** Instance `aem-exammaker-ec2` (`t4g.small`, ARM64, `30 GiB gp3` root volume) associated with Elastic IP `aem-exammaker-eip`. The public IP is intentionally omitted from this public repository.
 
-![AI Exam Maker AWS architecture and baseline resources](/fcj-workshop-template/images/5-Workshop/5.1-Workshop-overview/Architectural.jpg)
-
-*Figure 1. Project architecture used as the baseline for the VPC, EC2, RDS, IAM, and application prerequisites.*
-
 ## 3. CLI & Local Development Tooling
 
 Install and verify the following tools locally, or use AWS CloudShell:

@@ -32,10 +32,6 @@ Trước khi provision từng dịch vụ AWS trong các mục `5.3` → `5.9`, 
   - **EC2 Security Group:** chỉ mở các đường HTTP/HTTPS cần thiết. Port SSH `22` đóng vì quản trị bằng SSM Session Manager.
 - **Compute:** Instance `aem-exammaker-ec2` (`t4g.small`, ARM64, root volume `30 GiB gp3`) gắn với Elastic IP `aem-exammaker-eip`. Public IP được ẩn trong repository công khai.
 
-![Kiến trúc AWS và các tài nguyên nền của AI Exam Maker](/fcj-workshop-template/images/5-Workshop/5.1-Workshop-overview/Architectural.jpg)
-
-*Hình 1. Kiến trúc dự án làm cơ sở cho các điều kiện VPC, EC2, RDS, IAM và ứng dụng.*
-
 ## 3. CLI và công cụ phát triển local
 
 Cài và kiểm tra các công cụ sau, hoặc dùng AWS CloudShell:
