@@ -8,77 +8,107 @@ pre: " <b> 3.2. </b> "
 
 # KIẾN TRÚC HỆ THỐNG AI EXAM MAKER TRÊN AWS
 
-AI Exam Maker là hệ thống hỗ trợ nhà trường tạo, quản lý và sử dụng ngân hàng câu hỏi. Kiến trúc được thiết kế theo hướng tách frontend, backend, cơ sở dữ liệu và các dịch vụ xử lý bất đồng bộ. Cách tổ chức này giúp mỗi thành phần có trách nhiệm rõ ràng, dễ triển khai và có thể mở rộng theo nhu cầu.
+## Giới thiệu
 
-## Mục tiêu của kiến trúc
+AI Exam Maker là nền tảng web hỗ trợ nhà trường tạo, quản lý và sử dụng ngân hàng câu hỏi, đề thi. Hệ thống phục vụ nhiều nhóm người dùng như quản trị viên, nhân sự phụ trách bộ môn và giáo viên. Bên cạnh các chức năng quản lý câu hỏi thông thường, hệ thống còn có thể tiếp nhận yêu cầu tạo câu hỏi bằng AI dưới dạng job chạy nền. Nhờ vậy người dùng không phải giữ một request HTTP mở trong suốt thời gian Amazon Bedrock xử lý.
 
-- Cung cấp giao diện web cho giáo viên, trưởng bộ môn và quản trị viên.
-- Xác thực người dùng bằng Amazon Cognito và kiểm tra quyền ở backend.
-- Lưu trữ dữ liệu nghiệp vụ trong PostgreSQL trên Amazon RDS.
-- Đưa các tác vụ tạo câu hỏi bằng AI vào hàng đợi để xử lý nền.
-- Triển khai frontend tĩnh trên S3 và phục vụ qua CloudFront.
-- Chạy API và worker trên EC2, kết nối với các dịch vụ AWS bằng IAM role thay vì access key cố định.
-
-## Luồng request chính
-
-Người dùng truy cập frontend và đăng nhập thông qua Amazon Cognito. Frontend gửi request đến backend API. API kiểm tra access token, đọc quyền và trạng thái người dùng, sau đó thực hiện nghiệp vụ hoặc tạo một job AI.
-
-Các job dài được đưa vào Amazon SQS. Worker trên EC2 đọc message, gọi Amazon Bedrock để sinh nội dung, lưu kết quả và trạng thái vào RDS. Nhờ queue, request của người dùng không phải chờ toàn bộ quá trình AI hoàn tất.
-
-## Các thành phần trong kiến trúc
-
-### Người dùng và Amazon Cognito
-
-Người dùng đăng nhập bằng Cognito User Pool. Frontend nhận token và gửi access token trong request đến API. Backend kiểm tra issuer, client, thời hạn và `token_use`, sau đó tra cứu quyền thật trong cơ sở dữ liệu. Token không tự quyết định toàn bộ quyền ứng dụng.
-
-### Frontend trên Amazon S3 và CloudFront
-
-Frontend được build thành các file tĩnh và upload lên Amazon S3. CloudFront phân phối nội dung đến người dùng với độ trễ tốt hơn. Trong trường hợp cần fallback, CloudFront có thể chuyển request phù hợp về origin được cấu hình.
-
-### Backend API trên Amazon EC2
-
-Backend .NET chạy trên EC2, cung cấp API cho quản lý người dùng, danh mục, câu hỏi, đề thi và các nghiệp vụ liên quan. EC2 sử dụng instance profile để gọi các dịch vụ AWS cần thiết, giúp tránh lưu access key trong source code hoặc file cấu hình.
-
-### PostgreSQL trên Amazon RDS
-
-RDS PostgreSQL lưu dữ liệu người dùng, phân quyền, danh mục, câu hỏi, phiên bản đề, AI job và audit log. Việc tách cơ sở dữ liệu khỏi máy chạy API giúp quản lý dữ liệu tập trung và hỗ trợ backup, snapshot cũng như khả năng phục hồi.
-
-### Amazon SQS và worker
-
-API tạo job ở trạng thái `Queued` rồi gửi message vào SQS. Worker nhận message, xử lý theo cơ chế retry và cập nhật trạng thái `Running`, `Succeeded` hoặc `Failed`. Queue giúp hấp thụ các yêu cầu tăng đột biến và tách phần xử lý lâu khỏi request HTTP.
-
-### Amazon Bedrock
-
-Worker gọi model được phê duyệt trên Amazon Bedrock để hỗ trợ sinh câu hỏi. Kết quả không được đưa thẳng cho người dùng mà phải qua các bước kiểm tra, lưu job và quy trình review phù hợp. Cách làm này giúp duy trì kiểm soát chất lượng và chi phí.
-
-### CloudWatch, SNS và Parameter Store
-
-CloudWatch dùng để thu thập log và metric của API, worker và hệ thống. SNS có thể gửi cảnh báo khi metric vượt ngưỡng. Parameter Store giữ các cấu hình runtime như connection string, queue URL và thông tin dịch vụ; các giá trị nhạy cảm không được commit vào repository.
-
-### GitHub Actions và IAM/OIDC
-
-GitHub Actions build frontend hoặc backend và triển khai lên AWS. Workflow dùng OIDC để assume IAM role theo repository, branch và workflow đã được giới hạn trong trust policy. Nhờ vậy pipeline không cần lưu AWS access key lâu dài trong GitHub.
-
-## Luồng tạo câu hỏi bằng AI
-
-1. Người dùng chọn môn, chủ đề, khối và số lượng câu hỏi.
-2. API kiểm tra quyền, quota và tính hợp lệ của request.
-3. API tạo AI job ở trạng thái `Queued` và gửi `jobId` vào SQS.
-4. Worker lấy message, gọi Bedrock và lưu câu hỏi nháp vào RDS.
-5. Người dùng xem kết quả và thực hiện bước rà soát hoặc chỉnh sửa.
-6. Câu hỏi chỉ được đưa vào quy trình tiếp theo khi vượt qua các kiểm tra nghiệp vụ cần thiết.
-
-## Bảo mật và khả năng vận hành
-
-Kiến trúc áp dụng nguyên tắc least privilege cho IAM, không dùng access key trên EC2, giới hạn quyền OIDC theo workflow và branch, đồng thời tách dữ liệu nhạy cảm khỏi source code. Các tác vụ bất đồng bộ có retry và trạng thái rõ ràng. Log, metric, cảnh báo và snapshot RDS giúp nhóm theo dõi hệ thống và chuẩn bị cho sự cố.
-
-## Kết luận
-
-Kiến trúc AI Exam Maker kết hợp các dịch vụ AWS theo đúng vai trò: Cognito cho identity, S3 và CloudFront cho frontend, EC2 cho API và worker, RDS cho dữ liệu, SQS cho xử lý bất đồng bộ, Bedrock cho AI, và CloudWatch/SNS cho quan sát. Việc phân tách này giúp hệ thống dễ hiểu, dễ triển khai và phù hợp để mở rộng khi số lượng người dùng và job AI tăng lên.
-
-## Hình ảnh kiến trúc
+Kiến trúc được tách thành các lớp frontend, API nghiệp vụ, cơ sở dữ liệu, xử lý bất đồng bộ và giám sát. Cách chia này giúp từng thành phần dễ triển khai, bảo mật, theo dõi và cải tiến độc lập.
 
 <figure style="text-align: center;">
 <img src="/fcj-workshop-template/images/blogs/blog2-architecture.jpg" alt="Kiến trúc hệ thống AI Exam Maker trên AWS" style="width: 100%; max-width: 1200px; height: auto;">
 <figcaption>Hình 1: Kiến trúc tổng thể của hệ thống AI Exam Maker trên AWS.</figcaption>
 </figure>
+
+## Mục tiêu của kiến trúc
+
+Thiết kế tập trung vào các mục tiêu sau:
+
+- Cung cấp giao diện web để người dùng truy cập hệ thống.
+- Xác thực người dùng bằng Amazon Cognito và kiểm tra quyền ở backend.
+- Lưu dữ liệu nghiệp vụ có cấu trúc bằng PostgreSQL trên Amazon RDS.
+- Xử lý yêu cầu tạo câu hỏi bằng AI dưới dạng job bất đồng bộ để API vẫn phản hồi nhanh.
+- Triển khai frontend tĩnh trên Amazon S3 và phân phối qua CloudFront.
+- Chạy API và worker trên Amazon EC2, sử dụng IAM role thay vì access key lâu dài.
+- Thu thập log, metric và cảnh báo để nhóm có thể quan sát, xử lý sự cố.
+
+## Luồng request tổng quát
+
+Khi người dùng mở ứng dụng, frontend được phân phối từ bucket S3 thông qua CloudFront. Người dùng đăng nhập bằng Cognito User Pool. Sau khi xác thực thành công, Cognito trả token về frontend và frontend gửi access token kèm theo các request đến backend API.
+
+Backend kiểm tra token, quyền và trạng thái tài khoản trước khi thực hiện nghiệp vụ. Với thao tác ngắn, API đọc hoặc cập nhật dữ liệu trong RDS rồi trả kết quả. Với thao tác tạo câu hỏi bằng AI, API tạo một job và gửi message vào Amazon SQS. Request có thể trả về sớm với mã job, còn worker sẽ hoàn thành phần xử lý ở phía sau.
+
+## Phân phối frontend bằng Amazon S3 và CloudFront
+
+Frontend được build thành các file HTML, CSS, JavaScript và những tài nguyên tĩnh khác. Các file release được upload lên Amazon S3. CloudFront đóng vai trò lớp phân phối công khai, hỗ trợ cache và đưa nội dung đến người dùng thông qua các edge location.
+
+Cách tổ chức này tách frontend khỏi máy chủ API. Nhóm có thể phát hành phiên bản frontend mà không cần build lại backend, trong khi CloudFront cung cấp một địa chỉ truy cập thống nhất cho ứng dụng. GitHub Actions đảm nhiệm việc build frontend và đưa các file release lên S3.
+
+## Xác thực người dùng bằng Amazon Cognito
+
+Amazon Cognito cung cấp user directory và quy trình đăng nhập. Người dùng đăng nhập bằng Cognito User Pool, sau đó frontend nhận token để gửi các request đã xác thực đến API.
+
+Backend không chỉ kiểm tra token có tồn tại. Backend còn kiểm tra issuer, client identifier, thời hạn và loại token. Sau đó hệ thống tra cứu quyền thực tế và trạng thái tài khoản trong database. Cách kiểm tra hai lớp này cho phép ứng dụng khóa tài khoản hoặc thay đổi quyền mà không xem token là nguồn duy nhất quyết định quyền hạn.
+
+## Backend API trên Amazon EC2
+
+Backend API chạy trên một EC2 instance và cung cấp các endpoint cho quản lý người dùng, môn học, danh mục, câu hỏi, đề thi, AI job và các nghiệp vụ khác. API là điểm điều phối chính giữa frontend, database, queue và dịch vụ AI của AWS.
+
+EC2 sử dụng instance profile và IAM permissions để truy cập các tài nguyên AWS cần thiết. Nhờ vậy hệ thống không phải đặt access key cố định trong source code hay file cấu hình của máy chủ. Backend chỉ có thể gọi những dịch vụ nằm trong quyền của role được gán cho nó.
+
+## Lớp dữ liệu PostgreSQL trên Amazon RDS
+
+Amazon RDS for PostgreSQL lưu trữ dữ liệu có cấu trúc của ứng dụng. Các nhóm dữ liệu tiêu biểu gồm người dùng, role, permission, môn học, ngân hàng câu hỏi, phiên bản đề, AI job và audit log.
+
+Việc đặt PostgreSQL trên RDS thay vì cài trực tiếp trên EC2 tạo ra một ranh giới vận hành riêng cho database. Nhóm có thể quản lý backup, snapshot, bảo trì và phục hồi độc lập với quá trình deploy ứng dụng. API và worker cùng sử dụng database làm nguồn trạng thái nghiệp vụ bền vững.
+
+## Xử lý bất đồng bộ bằng Amazon SQS và worker
+
+Tạo câu hỏi bằng AI có thể mất nhiều thời gian hơn một request web thông thường. Để người dùng không phải chờ toàn bộ quy trình, API sử dụng luồng xử lý theo job:
+
+1. Người dùng gửi yêu cầu tạo câu hỏi từ frontend.
+2. API kiểm tra request, quyền, quota và tạo AI job ở trạng thái `Queued`.
+3. API gửi message chứa mã job và các tham số cần thiết vào Amazon SQS.
+4. Worker chạy trên EC2 nhận message và chuyển trạng thái job sang `Running`.
+5. Worker gọi Amazon Bedrock, kiểm tra response và lưu câu hỏi nháp vào RDS.
+6. Worker cập nhật job thành `Succeeded` hoặc `Failed`, đồng thời lưu thông tin lỗi nếu xử lý không thành công.
+7. Frontend đọc trạng thái job và hiển thị kết quả để người dùng kiểm tra.
+
+SQS tách request của người dùng khỏi phần xử lý dài. Queue có thể hấp thụ các đợt request tăng đột biến, còn cơ chế retry và xử lý lỗi giúp hạn chế mất job khi gặp sự cố tạm thời.
+
+## Tạo câu hỏi bằng Amazon Bedrock
+
+Worker sử dụng Amazon Bedrock để sinh nội dung câu hỏi nháp dựa trên yêu cầu của người dùng. Worker chịu trách nhiệm chuẩn bị prompt, chọn model đã được cho phép, xử lý response và ghi kết quả vào database.
+
+Nội dung do AI sinh ra được xem là bản nháp chứ không tự động trở thành câu hỏi chính thức. Hệ thống lưu job và dữ liệu đã sinh để người dùng có thể xem, chỉnh sửa và phê duyệt theo quy trình nghiệp vụ. Cách làm này cũng tạo điểm kiểm soát chất lượng, chi phí và lỗi trong quá trình vận hành.
+
+## Giám sát và cấu hình runtime
+
+Amazon CloudWatch thu thập log và metric từ API, worker và các tài nguyên AWS. Những dữ liệu này giúp nhóm điều tra request lỗi, job chạy chậm, vấn đề queue và tình trạng của EC2.
+
+Amazon SNS có thể gửi thông báo khi alarm bị kích hoạt, ví dụ khi heartbeat của worker hoặc một metric vận hành không còn đạt ngưỡng. Các cấu hình runtime nên được giữ bên ngoài source code, chẳng hạn dùng Parameter Store cho những giá trị cấu hình phù hợp. Điều này giảm nguy cơ commit thông tin theo môi trường hoặc dữ liệu nhạy cảm vào repository.
+
+## Triển khai và bảo mật bằng GitHub Actions và IAM/OIDC
+
+GitHub Actions được dùng để build và deploy frontend, backend. Workflow xác thực với AWS thông qua identity provider OIDC của GitHub rồi assume các IAM role riêng. Trust policy giới hạn role theo repository, branch và tên workflow để workflow không liên quan không thể sử dụng quyền deploy.
+
+Frontend deployment role phục vụ việc đưa các file release frontend lên AWS, còn backend deployment role phục vụ artifact và các thao tác deploy backend. Việc tách role theo mục đích giúp tuân thủ nguyên tắc least privilege và dễ kiểm tra workflow nào đang có quyền truy cập tài nguyên nào.
+
+## Vì sao kiến trúc này phù hợp với dự án
+
+Kiến trúc phù hợp với từng loại workload của AI Exam Maker:
+
+- File tĩnh được xử lý bởi S3 và CloudFront.
+- Identity được xử lý bởi Cognito.
+- Nghiệp vụ đồng bộ được xử lý bởi API chạy trên EC2.
+- Trạng thái quan hệ bền vững được lưu trên RDS PostgreSQL.
+- Tác vụ AI dài được xử lý bởi SQS, worker trên EC2 và Bedrock.
+- Khả năng quan sát được cung cấp bởi CloudWatch và SNS.
+- Quyền deploy được kiểm soát bởi IAM role và GitHub OIDC.
+
+Nhờ tách rõ trách nhiệm, thay đổi ở một khu vực không bắt buộc phải thiết kế lại toàn bộ hệ thống. Ví dụ, frontend có thể phát hành độc lập, worker có thể khởi động lại mà không làm mất record job đã lưu, và nhóm có thể chụp snapshot RDS trước migration hoặc deployment có thay đổi schema.
+
+## Kết luận
+
+AI Exam Maker kết hợp các dịch vụ AWS thành kiến trúc nhiều lớp cho identity, phân phối frontend, xử lý API, lưu trữ dữ liệu, tạo câu hỏi AI bất đồng bộ và vận hành. Cognito bảo vệ truy cập, S3 và CloudFront phân phối frontend, EC2 chạy API và worker, RDS lưu trạng thái bền vững, SQS kết nối API với xử lý nền, còn Bedrock cung cấp khả năng sinh câu hỏi có hỗ trợ AI. CloudWatch, SNS, Parameter Store, IAM và GitHub OIDC hoàn thiện nền tảng giám sát và bảo mật.
+
+Cấu trúc này giúp dự án có hướng triển khai rõ ràng, dễ kiểm soát và có thể mở rộng trong tương lai, đồng thời giữ cho các yêu cầu về bảo mật, độ tin cậy và khả năng bảo trì được thể hiện rõ trong thiết kế.
