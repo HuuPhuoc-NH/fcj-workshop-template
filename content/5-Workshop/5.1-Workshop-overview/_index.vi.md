@@ -30,7 +30,7 @@ Sau khi hoàn thành các phần thực hành, người đọc có thể:
 ## 3. Kiến trúc AWS
 
 <figure style="text-align: center;">
-<img src="/fcj-workshop-template/images/5-Workshop/5.1-workshop-overview/Architectural.jpg" alt="Kiến trúc AWS của AI Exam Maker" style="width: 100%; max-width: 1200px; height: auto;">
+<img src="/fcj-workshop-template/images/5-Workshop/5.1-Workshop-overview/Architectural.jpg" alt="Kiến trúc AWS của AI Exam Maker" style="width: 100%; max-width: 1200px; height: auto;">
 <figcaption>Hình 1: Kiến trúc AI Exam Maker do nhóm cung cấp.</figcaption>
 </figure>
 

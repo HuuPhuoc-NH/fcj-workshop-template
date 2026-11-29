@@ -30,7 +30,7 @@ By completing the practical sections, readers should be able to:
 ## 3. AWS Architecture
 
 <figure style="text-align: center;">
-<img src="/fcj-workshop-template/images/5-Workshop/5.1-workshop-overview/Architectural.jpg" alt="AI Exam Maker AWS architecture" style="width: 100%; max-width: 1200px; height: auto;">
+<img src="/fcj-workshop-template/images/5-Workshop/5.1-Workshop-overview/Architectural.jpg" alt="AI Exam Maker AWS architecture" style="width: 100%; max-width: 1200px; height: auto;">
 <figcaption>Figure 1: AI Exam Maker architecture supplied by the project team.</figcaption>
 </figure>
 
