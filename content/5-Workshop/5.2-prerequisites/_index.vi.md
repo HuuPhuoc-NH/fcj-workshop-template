@@ -8,33 +8,33 @@ pre: " <b> 5.2. </b> "
 
 # ĐIỀU KIỆN TIÊN QUYẾT
 
-Trước khi tạo từng dịch vụ AWS trong các mục **5.3 → 5.9**, hãy kiểm tra tài khoản, network nền, quyền IAM và các công cụ local đã sẵn sàng.
+Trước khi provision từng dịch vụ AWS trong các mục `5.3` → `5.9`, hãy kiểm tra tài khoản, network nền, quyền IAM và công cụ cần thiết.
 
 ## 1. AWS Account, Region và quyền IAM
 
-- **AWS Account:** Tài khoản AWS đang hoạt động, có budget riêng cho dự án và có cảnh báo chi phí.
-- **Target AWS Region:** `ap-southeast-1` (Asia Pacific — Singapore), phù hợp với người dùng của nhóm tại Việt Nam.
-- **Deployment Permissions:** IAM user hoặc role có quyền tối thiểu cần thiết cho Cognito, RDS, SQS, SSM, CloudWatch, SNS, Budgets, IAM, S3, EC2 và Bedrock. Không dùng AWS Root Account cho thao tác hằng ngày.
-- **Amazon Bedrock Model Access:** Xác nhận model hoặc inference profile được nhóm phê duyệt đã được bật ở Region cần dùng trước khi test sinh câu hỏi. Model ID phải khớp cấu hình backend.
-- **GitHub OIDC:** Repository phải được frontend/backend deployment role trust. Trust policy phải giới hạn repository, branch và workflow.
-
-> **Info**  
-> Repository này public. Không đưa account ID, access key, password, client secret, connection string, public IP hoặc full ARN chưa che vào ảnh hay Markdown.
+- **AWS Account:** Tài khoản AWS đang hoạt động, có theo dõi budget riêng cho dự án (`$200.00/Quarterly ceiling`).
+- **Target AWS Region:** `ap-southeast-1` (Asia Pacific — Singapore), giúp giảm độ trễ thấp nhất cho người dùng tại Việt Nam.
+- **Deployment Permissions:** IAM User/Role có quyền cần thiết cho Cognito, RDS, SQS, SSM, CloudWatch, SNS, Budgets, IAM, S3, EC2 và Bedrock. **Không dùng AWS Root Account cho thao tác hằng ngày.**
+- **Amazon Bedrock Model Access:** Đã bật quyền cho 2 inference profile trên **Amazon Bedrock**:
+  - `global.anthropic.claude-haiku-4-5-20251001-v1:0` (model tiết kiệm cho dev/test)
+  - `global.anthropic.claude-sonnet-4-6` (model độ chính xác cao cho live demo)
 
 ## 2. Baseline VPC và Compute Infrastructure
 
-Kiểm tra các tài nguyên network nền tại `ap-southeast-1`:
+Đảm bảo các tài nguyên network nền tồn tại ở `ap-southeast-1`:
 
-- **VPC:** VPC của dự án với CIDR và route table đã được duyệt.
-- **Private subnet:** Subnet dành cho RDS và các resource không nên truy cập trực tiếp từ Internet.
-- **Public application subnet:** Subnet cho EC2 demo, Elastic IP, Nginx, frontend fallback, API và worker.
-- **RDS security group:** Chỉ cho phép PostgreSQL TCP `5432` từ backend EC2 security group.
-- **EC2 security group:** Chỉ mở các đường HTTP/HTTPS cần thiết. Port SSH `22` nên đóng khi quản trị bằng Systems Manager Session Manager.
-- **Compute:** EC2 đang chạy, có instance profile và đã đăng ký Online Managed Node trên Systems Manager.
-- **Database:** RDS PostgreSQL đang Available và truy cập được từ backend path.
+- **VPC:** `aem-demo-vpc` với CIDR `10.20.0.0/16` (3 subnet ở 3 AZ, 0 NAT Gateway, 0 Load Balancer).
+- **Private Subnets (cho RDS):**
+  - `aem-private-a` (`ap-southeast-1b`, CIDR `10.20.11.0/24`)
+  - `aem-private-b` (`ap-southeast-1c`, CIDR `10.20.12.0/24`)
+- **Security Groups:**
+  - `aem-rds-sg`: chỉ cho phép inbound TCP `5432` từ backend EC2 Security Group.
+  - **EC2 Security Group:** chỉ mở các đường HTTP/HTTPS cần thiết. Port SSH `22` đóng vì quản trị bằng SSM Session Manager.
+- **Compute:** Instance `aem-exammaker-ec2` (`t4g.small`, ARM64, root volume `30 GiB gp3`) gắn với Elastic IP `aem-exammaker-eip`. Public IP được ẩn trong repository công khai.
 
-> **Vị trí chờ ảnh — `5.2-01-region-and-resources.png`**  
-> Chụp Region cùng các resource VPC/EC2/RDS chính. Che account ID, public IP, private hostname và full ARN.
+![Kiến trúc AWS và các tài nguyên nền của AI Exam Maker](/fcj-workshop-template/images/5-Workshop/5.1-Workshop-overview/Architectural.jpg)
+
+*Hình 1. Kiến trúc dự án làm cơ sở cho các điều kiện VPC, EC2, RDS, IAM và ứng dụng.*
 
 ## 3. CLI và công cụ phát triển local
 
@@ -45,21 +45,19 @@ Cài và kiểm tra các công cụ sau, hoặc dùng AWS CloudShell:
 aws --version
 aws sts get-caller-identity
 
-# Kiểm tra Git, .NET 10 SDK và Node.js của dự án
+# Kiểm tra Git, .NET 10 SDK (Backend) và Node.js (Next.js Frontend)
 git --version
 dotnet --version
-node --version
+node -v
 ```
 
 > **Info**  
-> Cấu hình AWS CLI bằng profile không phải root hoặc dùng IAM Identity Center/SSO. Region mặc định nên là `ap-southeast-1`. Không dán access key vào Workshop, ảnh terminal, GitHub hoặc source code.
+> Cấu hình `aws configure` (hoặc `aws login` / SSO) với Region mặc định `ap-southeast-1` và output format `json` trước khi chạy script kiểm tra như `./infra/*/verify-*.sh`. Không commit credential hoặc để credential xuất hiện trong ảnh.
 
-## 4. Repository và checklist minh chứng
+## Checklist minh chứng
 
-- [ ] Repository GitHub được team truy cập.
-- [ ] Frontend/backend workflow tồn tại và dùng đúng tên variable.
-- [ ] Cognito, RDS, SQS, SSM, CloudWatch, SNS, S3, EC2, IAM và Bedrock ở đúng Region hoặc đã có quyết định cross-Region rõ ràng.
-- [ ] EC2 đang Running và Systems Manager đang Online.
-- [ ] RDS đang Available.
-- [ ] Ảnh kiến trúc dự án đã sẵn sàng cho mục 5.1.
-- [ ] Tất cả ảnh minh chứng đã được che thông tin nhạy cảm trước khi upload.
+- [ ] Đã kiểm tra AWS Account budget và Region.
+- [ ] Đã kiểm tra Bedrock access cho cả hai inference profile.
+- [ ] Đã kiểm tra VPC, private subnet, security group, EC2 và RDS.
+- [ ] Đã kiểm tra version AWS CLI, Git, .NET và Node.js.
+- [ ] Đã chụp và che thông tin nhạy cảm trong ảnh VPC/compute nếu cần.

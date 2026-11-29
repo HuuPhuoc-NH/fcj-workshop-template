@@ -8,58 +8,56 @@ pre: " <b> 5.2. </b> "
 
 # PREREQUISITES
 
-Before provisioning each AWS service in sections **5.3 → 5.9**, verify that the account, baseline networking, IAM permissions, and local tooling prerequisites are in place.
+Before provisioning each AWS service in sections `5.3` → `5.9`, verify that the following account, baseline networking, IAM permission, and tooling prerequisites are in place.
 
 ## 1. AWS Account, Region & IAM Permissions
 
-- **AWS Account:** Active AWS account with a dedicated project budget and billing alerts.
-- **Target AWS Region:** `ap-southeast-1` (Asia Pacific — Singapore), selected for the team's Vietnam-based users.
-- **Deployment Permissions:** An IAM user or role with the least-privilege permissions required for Cognito, RDS, SQS, SSM, CloudWatch, SNS, Budgets, IAM, S3, EC2, and Bedrock. Never use the AWS Root Account for daily operations.
-- **Amazon Bedrock Model Access:** Confirm that the approved Bedrock model or inference profile is enabled in the intended Region before testing AI generation. The exact model identifier must match the backend configuration.
-- **GitHub OIDC:** The repository must be trusted by the frontend and backend deployment roles. The trust policy must restrict repository, branch, and workflow.
-
-> **Info**  
-> This repository is public. Do not put account IDs, access keys, passwords, client secrets, connection strings, public IPs, or unredacted ARNs in screenshots or Markdown.
+- **AWS Account:** Active AWS account with dedicated project budget tracking (`$200.00/Quarterly ceiling`).
+- **Target AWS Region:** `ap-southeast-1` (Asia Pacific — Singapore) for lowest latency to users in Vietnam.
+- **Deployment Permissions:** IAM User/Role with permissions across Cognito, RDS, SQS, SSM, CloudWatch, SNS, Budgets, IAM, S3, EC2, and Bedrock. **Never use the AWS Root Account for daily operations.**
+- **Amazon Bedrock Model Access:** Enabled access to 2 inference profiles on **Amazon Bedrock**:
+  - `global.anthropic.claude-haiku-4-5-20251001-v1:0` (cost-effective dev/test model)
+  - `global.anthropic.claude-sonnet-4-6` (high-accuracy live demo model)
 
 ## 2. Baseline VPC & Compute Infrastructure
 
 Ensure the foundational network resources exist in `ap-southeast-1`:
 
-- **VPC:** The project VPC with the approved CIDR and route tables.
-- **Private subnets:** Subnets reserved for RDS and other resources that should not be directly reachable from the Internet.
-- **Public application subnet:** Subnet for the demonstration EC2 instance, Elastic IP, Nginx, frontend fallback, API, and worker.
-- **RDS security group:** Allows PostgreSQL TCP `5432` only from the backend EC2 security group.
-- **EC2 security group:** Allows only the required HTTP/HTTPS paths. SSH port `22` should remain closed when administration is performed through Systems Manager Session Manager.
-- **Compute:** The project EC2 instance is running, has an instance profile, and is registered as an online managed node in Systems Manager.
-- **Database:** The RDS PostgreSQL instance is available and reachable from the backend path.
+- **VPC:** `aem-demo-vpc` with CIDR `10.20.0.0/16` (3 subnets across 3 AZs, 0 NAT Gateways, 0 Load Balancers).
+- **Private Subnets (for RDS):**
+  - `aem-private-a` (`ap-southeast-1b`, CIDR `10.20.11.0/24`)
+  - `aem-private-b` (`ap-southeast-1c`, CIDR `10.20.12.0/24`)
+- **Security Groups:**
+  - `aem-rds-sg`: allows inbound TCP `5432` strictly from the backend EC2 Security Group.
+  - **EC2 Security Group:** allows only the required HTTP/HTTPS paths. SSH port `22` remains closed because administration uses SSM Session Manager.
+- **Compute:** Instance `aem-exammaker-ec2` (`t4g.small`, ARM64, `30 GiB gp3` root volume) associated with Elastic IP `aem-exammaker-eip`. The public IP is intentionally omitted from this public repository.
 
-> **Image placeholder — `5.2-01-region-and-resources.png`**  
-> Capture the Region and the main VPC/EC2/RDS resources. Redact account IDs, public IPs, private hostnames, and full ARNs.
+![AI Exam Maker AWS architecture and baseline resources](/fcj-workshop-template/images/5-Workshop/5.1-Workshop-overview/Architectural.jpg)
+
+*Figure 1. Project architecture used as the baseline for the VPC, EC2, RDS, IAM, and application prerequisites.*
 
 ## 3. CLI & Local Development Tooling
 
 Install and verify the following tools locally, or use AWS CloudShell:
 
 ```bash
-# Verify AWS CLI v2 and the active AWS identity
+# Verify AWS CLI v2 and active AWS identity
 aws --version
 aws sts get-caller-identity
 
-# Verify Git, .NET 10 SDK, and Node.js for the project
+# Verify Git, .NET 10 SDK (Backend), and Node.js (Next.js Frontend)
 git --version
 dotnet --version
-node --version
+node -v
 ```
 
 > **Info**  
-> Configure the AWS CLI with a non-root profile or use AWS IAM Identity Center/SSO. The default Region should be `ap-southeast-1`. Do not paste access keys into the Workshop, terminal screenshots, GitHub, or source code.
+> Configure `aws configure` (or `aws login` / SSO) with default Region `ap-southeast-1` and output format `json` before running any automated verification scripts such as `./infra/*/verify-*.sh`. Do not commit credentials or show them in screenshots.
 
-## 4. Repository and evidence checklist
+## Evidence checklist
 
-- [ ] GitHub repository is accessible to the team.
-- [ ] Frontend and backend workflows exist and use the expected variable names.
-- [ ] Cognito, RDS, SQS, SSM, CloudWatch, SNS, S3, EC2, IAM, and Bedrock are in the intended Region or have an explicit cross-Region decision.
-- [ ] EC2 is Running and Systems Manager is Online.
-- [ ] RDS is Available.
-- [ ] The project architecture image is ready for section 5.1.
-- [ ] All evidence screenshots are redacted before upload.
+- [ ] AWS Account budget and Region verified.
+- [ ] Bedrock access verified for both inference profiles.
+- [ ] VPC, private subnets, security groups, EC2, and RDS verified.
+- [ ] AWS CLI, Git, .NET, and Node.js versions verified.
+- [ ] Optional VPC/compute screenshot captured and redacted.
