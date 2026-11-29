@@ -107,7 +107,9 @@ Run the following command to verify the User Pool, SPA App Client (PKCE), and al
 aws cognito-idp list-user-pools --max-results 10 --region ap-southeast-1
 ```
 
-> **Security Pillar Design & Troubleshooting Note:**
->
-> - Disabling **Self-registration** (`AllowAdminCreateUserOnly = true`) prevents external users from creating accounts and exhausting **Amazon Bedrock** quotas.
-> - Callback URLs must include the trailing slash (`/auth/callback/`) to match Next.js `trailingSlash: true`; omitting it triggers a `redirect_mismatch` error.
+{{% notice tip %}}
+**Security Pillar Design & Troubleshooting Note:**
+
+- Disabling **Self-registration** (`AllowAdminCreateUserOnly = true`) prevents external users from creating accounts and exhausting **Amazon Bedrock** quotas.
+- Callback URLs must include the trailing slash (`/auth/callback/`) to match Next.js `trailingSlash: true`; omitting it triggers a `redirect_mismatch` error.
+{{% /notice %}}

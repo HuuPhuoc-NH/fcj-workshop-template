@@ -107,7 +107,9 @@ Chạy lệnh sau để kiểm tra User Pool, SPA App Client (PKCE) và cả 3 n
 aws cognito-idp list-user-pools --max-results 10 --region ap-southeast-1
 ```
 
-> **Ghi chú về Security Pillar và xử lý lỗi:**
->
-> - Tắt **Self-registration** (`AllowAdminCreateUserOnly = true`) giúp ngăn người ngoài tự tạo tài khoản và làm cạn **Amazon Bedrock** quota.
-> - Callback URL phải có dấu gạch chéo cuối (`/auth/callback/`) để khớp với Next.js `trailingSlash: true`; nếu bỏ dấu này Cognito có thể báo lỗi `redirect_mismatch`.
+{{% notice tip %}}
+**Ghi chú về Security Pillar và xử lý lỗi:**
+
+- Tắt **Self-registration** (`AllowAdminCreateUserOnly = true`) giúp ngăn người ngoài tự tạo tài khoản và làm cạn **Amazon Bedrock** quota.
+- Callback URL phải có dấu gạch chéo cuối (`/auth/callback/`) để khớp với Next.js `trailingSlash: true`; nếu bỏ dấu này Cognito có thể báo lỗi `redirect_mismatch`.
+{{% /notice %}}
