@@ -22,7 +22,7 @@ In this section, we deploy an **Amazon RDS PostgreSQL 16.13-R2** database (`exam
    - **VPC:** `aem-demo-vpc` (`10.20.0.0/16` — 3 Subnets, 3 Availability Zones)
    - **Availability Zones:** select 2 AZs (`ap-southeast-1b` and `ap-southeast-1c`).
 
-![Create DB subnet group details](/images/worklog/rds_01.png)
+![Create DB subnet group details]({{ "images/worklog/rds_01.png" | relURL }})
 
 ### Step 2: Attach Only the 2 Private Subnets (Isolated from Internet)
 
@@ -33,9 +33,9 @@ Select strictly the **2 Private Subnets** with no Internet Gateway route (and ze
 
 Click **Create** to finish.
 
-![Select the two private subnets](/images/worklog/rds_02.png)
+![Select the two private subnets]({{ "images/worklog/rds_02.png" | relURL }})
 
-![Confirm selected private subnets](/images/worklog/rds_03.png)
+![Confirm selected private subnets]({{ "images/worklog/rds_03.png" | relURL }})
 
 ---
 
@@ -50,13 +50,13 @@ Click **Create** to finish.
    - **Engine type:** `PostgreSQL`
    - **Templates:** `Dev/Test`
 
-![Select PostgreSQL, Full configuration, and Dev/Test](/images/worklog/rds_04.png)
+![Select PostgreSQL, Full configuration, and Dev/Test]({{ "images/worklog/rds_04.png" | relURL }})
 
 ### Step 2: Select Single-AZ Deployment for Cost Efficiency
 
 Under **Availability and durability**, select **Single-AZ DB instance deployment (1 instance)** (`99.5% uptime`, `MultiAZ = false`) to avoid doubling hourly compute costs during dev/demo.
 
-![Select Single-AZ deployment](/images/worklog/rds_05.png)
+![Select Single-AZ deployment]({{ "images/worklog/rds_05.png" | relURL }})
 
 ### Step 3: Select PostgreSQL 16 Version & Master Credentials
 
@@ -65,7 +65,7 @@ Under **Availability and durability**, select **Single-AZ DB instance deployment
 - **Master username:** `exammaker_admin`
 - **Credentials management:** `Self managed` (store the master password securely as a `SecureString` in SSM Parameter Store).
 
-![Configure engine version and master credentials](/images/worklog/rds_06.png)
+![Configure engine version and master credentials]({{ "images/worklog/rds_06.png" | relURL }})
 
 ---
 
@@ -77,7 +77,7 @@ Under **Availability and durability**, select **Single-AZ DB instance deployment
 2. **Storage type & capacity:** `General Purpose SSD (gp3)`, **Allocated storage = 20 GiB** (baseline 3,000 IOPS, 125 MiBps).
 3. **Storage autoscaling:** **Enabled**, capped at **Maximum storage threshold = 40 GiB** to prevent runaway storage costs.
 
-![Configure db.t4g.micro and gp3 storage](/images/worklog/rds_07.png)
+![Configure db.t4g.micro and gp3 storage]({{ "images/worklog/rds_07.png" | relURL }})
 
 ### Step 2: Configure Private Connectivity & Security Group
 
@@ -88,7 +88,7 @@ Configure the database network as follows:
 - **Public access:** `No` (never expose the database with a Public IP).
 - **VPC security group:** select `aem-rds-sg` (allows TCP port `5432` strictly from the backend EC2 Security Group).
 
-![Configure private connectivity and security group](/images/worklog/rds_08.png)
+![Configure private connectivity and security group]({{ "images/worklog/rds_08.png" | relURL }})
 
 ---
 
