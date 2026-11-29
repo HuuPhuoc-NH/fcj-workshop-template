@@ -6,7 +6,7 @@ chapter: false
 pre: " <b> 4. </b> "
 ---
 
-During my internship, I attended two AWS, AI, and cloud community events in Ho Chi Minh City. They gave me opportunities to learn through practical technical sharing.
+During my internship, I attended three AWS, AI, and cloud community events in Ho Chi Minh City. They gave me opportunities to learn through practical technical sharing.
 
 ### [Event 1](4.1-Event1/)
 
@@ -29,3 +29,14 @@ During my internship, I attended two AWS, AI, and cloud community events in Ho C
 | Role | Attendee |
 | Main topics | AI Agents, Voice AI, DevOps, Amazon Bedrock, and the Model Context Protocol |
 | Outcome | Broader knowledge of applying AI to cloud operations and application development |
+
+### [Event 3](4.3-Event3/)
+
+| Information | Details |
+| --- | --- |
+| Event name | AWS Cloud & AI Day Vietnam 2026 – Watch Party |
+| Date | September 29, 2026 |
+| Location | AWS Office, Ho Chi Minh City |
+| Role | Attendee |
+| Main topics | Agentic AI, data and analytics, application modernization, cloud migration, and the AWS builder community |
+| Outcome | A clearer view of how cloud and AI trends can be translated into practical AWS solutions |
