@@ -35,8 +35,6 @@ Click **Create** to finish.
 
 <img src="/fcj-workshop-template/images/5-Workshop/5.4-rds-postgresql/sample-4.2.png" alt="Attach two private subnets">
 
-<img src="/fcj-workshop-template/images/5-Workshop/5.4-rds-postgresql/sample-5.png" alt="Select Full configuration, PostgreSQL, and Dev/Test template">
-
 ---
 
 ## 2. Select PostgreSQL 16 Engine, Single-AZ & Credentials
@@ -50,13 +48,13 @@ Click **Create** to finish.
    - **Engine type:** `PostgreSQL`
    - **Templates:** `Dev/Test`
 
-<img src="/fcj-workshop-template/images/5-Workshop/5.4-rds-postgresql/sample-5.2.png" alt="Select Single-AZ DB instance deployment">
+<img src="/fcj-workshop-template/images/5-Workshop/5.4-rds-postgresql/sample-5.png" alt="Select Full configuration, PostgreSQL, and Dev/Test template">
 
 ### Step 2: Select Single-AZ Deployment for Cost Efficiency
 
 Under **Availability and durability**, select **Single-AZ DB instance deployment (1 instance)** (`99.5% uptime`, `MultiAZ = false`) to avoid doubling hourly compute costs during dev/demo.
 
-<img src="/fcj-workshop-template/images/5-Workshop/5.4-rds-postgresql/sample-5.4.png" alt="Configure PostgreSQL 16.13-R2 and credentials">
+<img src="/fcj-workshop-template/images/5-Workshop/5.4-rds-postgresql/sample-5.2.png" alt="Select Single-AZ DB instance deployment">
 
 ### Step 3: Select PostgreSQL 16 Version & Master Credentials
 
@@ -65,7 +63,7 @@ Under **Availability and durability**, select **Single-AZ DB instance deployment
 - **Master username:** `exammaker_admin`
 - **Credentials management:** `Self managed` (store the master password securely as a `SecureString` in SSM Parameter Store).
 
-<img src="/fcj-workshop-template/images/5-Workshop/5.4-rds-postgresql/sample-6.png" alt="Configure db.t4g.micro and gp3 storage">
+<img src="/fcj-workshop-template/images/5-Workshop/5.4-rds-postgresql/sample-5.4.png" alt="Configure PostgreSQL 16.13-R2 and credentials">
 
 ---
 
@@ -77,7 +75,7 @@ Under **Availability and durability**, select **Single-AZ DB instance deployment
 2. **Storage type & capacity:** `General Purpose SSD (gp3)`, **Allocated storage = 20 GiB** (baseline 3,000 IOPS, 125 MiBps).
 3. **Storage autoscaling:** **Enabled**, capped at **Maximum storage threshold = 40 GiB** to prevent runaway storage costs.
 
-<img src="/fcj-workshop-template/images/5-Workshop/5.4-rds-postgresql/sample-6.2.png" alt="Configure private networking and security group">
+<img src="/fcj-workshop-template/images/5-Workshop/5.4-rds-postgresql/sample-6.png" alt="Configure db.t4g.micro and gp3 storage">
 
 ### Step 2: Configure Private Connectivity & Security Group
 
@@ -88,7 +86,7 @@ Configure the database network as follows:
 - **Public access:** `No` (never expose the database with a Public IP).
 - **VPC security group:** select `aem-rds-sg` (allows TCP port `5432` strictly from the backend EC2 Security Group).
 
-<img src="/fcj-workshop-template/images/5-Workshop/5.4-rds-postgresql/sample-7.png" alt="Configure exammaker database, encryption, and backup">
+<img src="/fcj-workshop-template/images/5-Workshop/5.4-rds-postgresql/sample-6.2.png" alt="Configure private networking and security group">
 
 ---
 
@@ -104,6 +102,8 @@ Expand **Additional configuration** and set the security and backup parameters:
 - **Automated Backup:** **Enabled**
   - **Backup retention period:** `3 days` (within the 20 GiB free backup storage allocation).
   - **Backup window:** `13:00 UTC` (`20:00` Vietnam time), **Duration = 0.5 hours** (30 minutes).
+
+<img src="/fcj-workshop-template/images/5-Workshop/5.4-rds-postgresql/sample-7.png" alt="Configure exammaker database, encryption, and backup">
 
 Click **Create database** to launch `exammaker-dev-pg`.
 
