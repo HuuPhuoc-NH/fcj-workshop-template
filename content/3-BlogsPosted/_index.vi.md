@@ -12,7 +12,7 @@ Tại đây sẽ là phần liệt kê, giới thiệu các blogs mà các bạn
 ###  [Blog 1 - AWS CONTINUUM CHO LỖ HỔNG MÃ NGUỒN](3.1-Blog1/)
 Blog này giải thích cách AWS Continuum phát hiện, xác thực, ưu tiên và đề xuất khắc phục lỗ hổng mã nguồn bằng cách kết hợp code với ngữ cảnh môi trường AWS.
 
-###  [Blog 2 - KIẾN TRÚC HỆ THỐNG AI EXAM MAKER TRÊN AWS](3.2-Blog2/)
+###  [Blog 2: Introducing AI Exam Maker](3.2-Blog2/)
 Blog này trình bày kiến trúc dự án AI Exam Maker, trong đó Cognito, S3, CloudFront, EC2, RDS, SQS, Bedrock và CloudWatch phối hợp để cung cấp hệ thống tạo và quản lý câu hỏi.
 
 ###  [Blog 3 - ...](3.3-Blog3/)

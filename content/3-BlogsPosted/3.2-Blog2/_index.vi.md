@@ -1,12 +1,12 @@
 ---
-title: "Blog 2"
+title: "Blog 2: Introducing AI Exam Maker"
 date: 2026-11-29
 weight: 2
 chapter: false
 pre: " <b> 3.2. </b> "
 ---
 
-# KIẾN TRÚC HỆ THỐNG AI EXAM MAKER TRÊN AWS
+# GIỚI THIỆU AI EXAM MAKER: TẠO CÂU HỎI CÓ HỖ TRỢ AI VÀ QUẢN LÝ ĐỀ THI TRÊN AWS
 
 ## Giới thiệu
 

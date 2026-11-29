@@ -1,12 +1,12 @@
 ---
-title: "Blog 2"
+title: "Blog 2: Introducing AI Exam Maker"
 date: 2026-11-29
 weight: 2
 chapter: false
 pre: " <b> 3.2. </b> "
 ---
 
-# AI EXAM MAKER ARCHITECTURE ON AWS
+# INTRODUCING AI EXAM MAKER: AI-ASSISTED QUESTION GENERATION AND EXAM MANAGEMENT ON AWS
 
 ## Introduction
 
