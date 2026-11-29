@@ -1,23 +1,39 @@
 ---
 title: "Dọn dẹp và bài học"
-date: 2026-11-28
+date: 2026-11-29
 weight: 10
 chapter: false
 pre: " <b> 5.10. </b> "
 ---
 
-## Dọn dẹp
+# Dọn dẹp và bài học
 
-Kiểm tra artifact cũ, log, alarm và tài nguyên thử nghiệm. Không xóa tài nguyên production hoặc dữ liệu thật khi chưa có xác nhận của nhóm.
+## Chính sách dọn dẹp
 
-## Bài học
+Dọn dẹp phải có kiểm soát vì tài khoản AWS có các resource dùng chung của dự án. Trước khi xóa, cần xác định owner, mục đích, dependency và resource đó có còn cần cho demo hoặc recovery hay không.
 
-- Thiết kế quyền tối thiểu và không dùng access key dài hạn.
-- Tách deploy, kiểm thử, quan sát và rollback thành các bước có thể xác minh.
-- Chuẩn bị phương án fallback khi một dịch vụ chưa thể sử dụng.
+Các mục có thể review an toàn gồm artifact test cũ, SSM command tạm, log không còn cần, alarm cũ và failed test job. Không xóa EC2 dùng chung, RDS database, Cognito User Pool, S3 release bucket, IAM OIDC role hoặc snapshot khi chưa có xác nhận của nhóm.
 
-## Bằng chứng cần chụp
+> **Vị trí chờ ảnh — `5.10-01-resource-review.png`**  
+> Chụp danh sách resource được review hoặc giữ lại ở chế độ chỉ đọc. Không mở delete confirmation hoặc thực hiện xóa chỉ để chụp ảnh.
 
-- Danh sách tài nguyên sau kiểm tra.
-- Lifecycle hoặc chính sách lưu trữ artifact.
-- Ghi chú các tài nguyên được giữ lại và lý do.
+## Bài học về chi phí và độ tin cậy
+
+- Một EC2 và RDS Single-AZ giúp giảm chi phí demo nhưng không phải high availability production.
+- RDS snapshot là bước an toàn quan trọng trước schema change.
+- SQS giúp xử lý AI bền vững hơn trước request chậm và burst tạm thời.
+- OIDC an toàn hơn việc lưu deployment key lâu dài.
+- Fallback release giúp frontend vẫn có thể demo khi CloudFront chưa dùng được.
+- Log, metric, alarm và job state giúp lỗi có thể chẩn đoán thay vì bị im lặng.
+
+## Rà soát bằng chứng cuối cùng
+
+Trước khi nộp Workshop, kiểm tra mỗi chương đã có ảnh cần thiết hoặc placeholder ghi rõ đang chờ ảnh. Kiểm tra caption, filename và hai ngôn ngữ khớp nhau. Xóa secret vô tình xuất hiện trong ảnh và chỉ commit các thay đổi thuộc worklog AWS.
+
+## Danh sách bằng chứng cần chụp
+
+- [ ] Đã review resource được giữ lại.
+- [ ] Đã review artifact test tạm.
+- [ ] Giữ lại snapshot và rollback evidence cần thiết.
+- [ ] Tất cả ảnh đã che thông tin nhạy cảm.
+- [ ] Hai bản ngôn ngữ build thành công.
