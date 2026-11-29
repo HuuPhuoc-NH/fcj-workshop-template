@@ -1,4 +1,5 @@
 ---
+draft: true
 title: "CI/CD and GitHub OIDC"
 date: 2026-11-29
 weight: 7

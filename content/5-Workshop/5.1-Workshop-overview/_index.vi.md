@@ -1,20 +1,34 @@
 ---
-draft: true
-title : "Giới thiệu"
-date : 2024-01-01 
-weight : 1
-chapter : false
-pre : " <b> 5.1. </b> "
+title: "Tổng quan, kiến trúc và chi phí"
+date: 2026-11-29
+weight: 1
+chapter: false
+pre: " <b> 5.1. </b> "
 ---
 
-#### Giới thiệu về VPC Endpoint
+# Tổng quan, kiến trúc và chi phí
 
-+ Điểm cuối VPC (endpoint) là thiết bị ảo. Chúng là các thành phần VPC có thể mở rộng theo chiều ngang, dự phòng và có tính sẵn sàng cao. Chúng cho phép giao tiếp giữa tài nguyên điện toán của bạn và dịch vụ AWS mà không gây ra rủi ro về tính sẵn sàng.
-+ Tài nguyên điện toán đang chạy trong VPC có thể truy cập Amazon S3 bằng cách sử dụng điểm cuối Gateway. Interface Endpoint  PrivateLink có thể được sử dụng bởi tài nguyên chạy trong VPC hoặc tại TTDL.
+## 1. Giới thiệu AI Exam Maker
 
-#### Tổng quan về workshop
-Trong workshop này, bạn sẽ sử dụng hai VPC.
-+ **"VPC Cloud"** dành cho các tài nguyên cloud như Gateway endpoint và EC2 instance để kiểm tra.
-+ **"VPC On-Prem"** mô phỏng môi trường truyền thống như nhà máy hoặc trung tâm dữ liệu của công ty. Một EC2 Instance chạy phần mềm StrongSwan VPN đã được triển khai trong "VPC On-prem" và được cấu hình tự động để thiết lập đường hầm VPN Site-to-Site với AWS Transit Gateway. VPN này mô phỏng kết nối từ một vị trí tại TTDL (on-prem) với AWS cloud. Để giảm thiểu chi phí, chỉ một phiên bản VPN được cung cấp để hỗ trợ workshop này. Khi lập kế hoạch kết nối VPN cho production workloads của bạn, AWS khuyên bạn nên sử dụng nhiều thiết bị VPN để có tính sẵn sàng cao.
+AI Exam Maker là nền tảng web hỗ trợ giáo viên và nhân sự bộ môn quản lý ngân hàng câu hỏi, tạo câu hỏi nháp bằng AI, rà soát nội dung, ghép đề và xuất tài liệu đề thi. Kết quả AI luôn là bản nháp cho đến khi con người kiểm tra.
 
-![overview](/images/5-Workshop/5.1-Workshop-overview/diagram1.png)
+> **Vị trí chờ ảnh — `5.1-01-ai-exam-maker-architecture.png`**  
+> Chèn sơ đồ `Architectural` của nhóm vào đây.
+
+## 2. Mục tiêu Workshop
+
+Workshop ghi lại môi trường triển khai thật của nhóm: Cognito, S3, EC2 API và worker, RDS PostgreSQL, SQS, Bedrock, SSM, CloudWatch/SNS, IAM/OIDC, kiểm thử và dọn dẹp.
+
+## 3. Kiến trúc và quyết định chi phí
+
+Môi trường demo dùng một EC2 và RDS PostgreSQL Single-AZ để kiểm soát chi phí. Đây là trade-off cho demo, không phải cam kết high availability production. S3, SQS, CloudWatch, Cognito và IAM được dùng theo trách nhiệm riêng.
+
+## 4. Luồng ứng dụng chính
+
+Người dùng đăng nhập qua Cognito, frontend gọi API trên EC2, thao tác ngắn dùng RDS trực tiếp, còn request AI dài trở thành SQS job. Worker gọi Bedrock, lưu kết quả vào RDS và cập nhật trạng thái để frontend hiển thị.
+
+## 5. Bằng chứng
+
+- [ ] Sơ đồ kiến trúc.
+- [ ] Ứng dụng đang chạy.
+- [ ] Ảnh resource đã che secret.

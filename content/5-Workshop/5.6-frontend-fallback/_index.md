@@ -1,4 +1,5 @@
 ---
+draft: true
 title: "Frontend and CloudFront fallback"
 date: 2026-11-29
 weight: 6

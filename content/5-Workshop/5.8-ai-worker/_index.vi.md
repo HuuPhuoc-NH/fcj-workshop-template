@@ -1,4 +1,5 @@
 ---
+draft: true
 title: "AI worker và xử lý bất đồng bộ"
 date: 2026-11-29
 weight: 8

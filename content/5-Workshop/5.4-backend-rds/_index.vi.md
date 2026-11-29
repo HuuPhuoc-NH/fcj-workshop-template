@@ -1,4 +1,5 @@
 ---
+draft: true
 title: "Backend và RDS"
 date: 2026-11-29
 weight: 4

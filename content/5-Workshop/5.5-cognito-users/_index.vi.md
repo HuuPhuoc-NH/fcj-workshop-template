@@ -1,4 +1,5 @@
 ---
+draft: true
 title: "Cognito và quản lý người dùng"
 date: 2026-11-29
 weight: 5

@@ -1,4 +1,5 @@
 ---
+draft: true
 title: "Tổng quan dự án"
 date: 2026-11-29
 weight: 1

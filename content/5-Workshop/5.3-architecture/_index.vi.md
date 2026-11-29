@@ -1,4 +1,5 @@
 ---
+draft: true
 title: "Kiến trúc hệ thống"
 date: 2026-11-29
 weight: 3

@@ -1,4 +1,5 @@
 ---
+draft: true
 title: "Testing, observability, and rollback"
 date: 2026-11-29
 weight: 9

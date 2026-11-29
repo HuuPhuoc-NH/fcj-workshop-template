@@ -1,4 +1,5 @@
 ---
+draft: true
 title: "Kiểm thử, quan sát và rollback"
 date: 2026-11-29
 weight: 9

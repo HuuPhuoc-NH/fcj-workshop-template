@@ -8,17 +8,18 @@ pre: " <b> 5. </b> "
 
 # AI Exam Maker on AWS
 
-This workshop documents the real team project: an AI-powered exam platform deployed with AWS services. It covers the architecture, authentication, database, AI processing, frontend delivery, CI/CD, and operational verification.
+This workshop follows the team's agreed six-part format and documents the real AI Exam Maker project. It explains the system purpose, AWS architecture, application flow, deployment approach, operational checks, cost trade-offs, and implementation status.
 
 ## Workshop contents
 
-1. [Project overview](5.1-project-overview/)
+1. [Overview, Architecture & Cost](5.1-workshop-overview/)
 2. [Prerequisites](5.2-prerequisites/)
-3. [System architecture](5.3-architecture/)
-4. [Backend and RDS](5.4-backend-rds/)
-5. [Cognito and user management](5.5-cognito-users/)
-6. [Frontend and CloudFront fallback](5.6-frontend-fallback/)
-7. [CI/CD and GitHub OIDC](5.7-cicd-oidc/)
-8. [AI worker and asynchronous processing](5.8-ai-worker/)
-9. [Testing, observability, and rollback](5.9-testing-operations/)
-10. [Cleanup and lessons learned](5.10-cleanup-lessons/)
+3. [Amazon Cognito Setup](5.3-cognito/)
+4. [Amazon RDS PostgreSQL 16 Setup](5.4-rds-postgresql/)
+5. [Amazon SQS & DLQ Setup](5.5-sqs-and-dlq/)
+6. [SSM Parameter Store Configuration](5.6-ssm-parameter-store/)
+7. [CloudWatch & SNS Monitoring Setup](5.7-cloudwatch-and-sns/)
+8. [Cost Control with AWS Budgets ($200)](5.8-aws-budgets/)
+9. [IAM Roles & S3 Artifact Bucket Setup](5.9-iam-and-s3-cd/)
+10. [Testing, Validation & Demo](5.10-testing-and-demo/)
+11. [Clean up](5.11-cleanup/)

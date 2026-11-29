@@ -1,4 +1,5 @@
 ---
+draft: true
 title: "Cleanup and lessons learned"
 date: 2026-11-29
 weight: 10

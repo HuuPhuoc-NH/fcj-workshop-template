@@ -1,4 +1,5 @@
 ---
+draft: true
 title: "Dọn dẹp và bài học"
 date: 2026-11-29
 weight: 10
