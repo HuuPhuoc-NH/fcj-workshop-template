@@ -22,7 +22,7 @@ Trong phần này, chúng ta triển khai database **Amazon RDS PostgreSQL 16.13
    - **VPC:** `aem-demo-vpc` (`10.20.0.0/16` — 3 Subnet, 3 Availability Zone)
    - **Availability Zones:** chọn 2 AZ (`ap-southeast-1b` và `ap-southeast-1c`).
 
-<img src="{{ "images/worklog/rds_01.png" | relURL }}" alt="Thông tin tạo DB subnet group">
+<img src="/fcj-workshop-template/images/worklog/rds_01.png" alt="Thông tin tạo DB subnet group">
 
 ### Bước 2: Chỉ gắn 2 Private Subnet (cô lập khỏi Internet)
 
@@ -33,9 +33,9 @@ Chỉ chọn **2 Private Subnet** không có route tới Internet Gateway và kh
 
 Bấm **Create** để hoàn tất.
 
-<img src="{{ "images/worklog/rds_02.png" | relURL }}" alt="Chọn hai private subnet">
+<img src="/fcj-workshop-template/images/worklog/rds_02.png" alt="Chọn hai private subnet">
 
-<img src="{{ "images/worklog/rds_03.png" | relURL }}" alt="Xác nhận hai private subnet đã chọn">
+<img src="/fcj-workshop-template/images/worklog/rds_03.png" alt="Xác nhận hai private subnet đã chọn">
 
 ---
 
@@ -50,13 +50,13 @@ Bấm **Create** để hoàn tất.
    - **Engine type:** `PostgreSQL`
    - **Templates:** `Dev/Test`
 
-<img src="{{ "images/worklog/rds_04.png" | relURL }}" alt="Chọn PostgreSQL, Full configuration và Dev/Test">
+<img src="/fcj-workshop-template/images/worklog/rds_04.png" alt="Chọn PostgreSQL, Full configuration và Dev/Test">
 
 ### Bước 2: Chọn triển khai Single-AZ để tiết kiệm chi phí
 
 Trong **Availability and durability**, chọn **Single-AZ DB instance deployment (1 instance)** (`99.5% uptime`, `MultiAZ = false`) để không nhân đôi chi phí compute theo giờ trong môi trường phát triển và demo.
 
-<img src="{{ "images/worklog/rds_05.png" | relURL }}" alt="Chọn triển khai Single-AZ">
+<img src="/fcj-workshop-template/images/worklog/rds_05.png" alt="Chọn triển khai Single-AZ">
 
 ### Bước 3: Chọn PostgreSQL 16 và thông tin master
 
@@ -65,7 +65,7 @@ Trong **Availability and durability**, chọn **Single-AZ DB instance deployment
 - **Master username:** `exammaker_admin`
 - **Credentials management:** `Self managed` (lưu mật khẩu master an toàn dưới dạng `SecureString` trong SSM Parameter Store).
 
-<img src="{{ "images/worklog/rds_06.png" | relURL }}" alt="Cấu hình engine version và master credentials">
+<img src="/fcj-workshop-template/images/worklog/rds_06.png" alt="Cấu hình engine version và master credentials">
 
 ---
 
@@ -77,7 +77,7 @@ Trong **Availability and durability**, chọn **Single-AZ DB instance deployment
 2. **Storage type & capacity:** `General Purpose SSD (gp3)`, **Allocated storage = 20 GiB** (3.000 IOPS và 125 MiBps cơ bản).
 3. **Storage autoscaling:** **Enabled**, giới hạn **Maximum storage threshold = 40 GiB** để tránh chi phí storage tăng ngoài dự kiến.
 
-<img src="{{ "images/worklog/rds_07.png" | relURL }}" alt="Cấu hình db.t4g.micro và gp3 storage">
+<img src="/fcj-workshop-template/images/worklog/rds_07.png" alt="Cấu hình db.t4g.micro và gp3 storage">
 
 ### Bước 2: Cấu hình kết nối private và security group
 
@@ -88,7 +88,7 @@ Cấu hình network cho database như sau:
 - **Public access:** `No` (không expose database bằng Public IP).
 - **VPC security group:** chọn `aem-rds-sg` (chỉ cho phép TCP port `5432` từ Security Group của backend EC2).
 
-<img src="{{ "images/worklog/rds_08.png" | relURL }}" alt="Cấu hình private connectivity và security group">
+<img src="/fcj-workshop-template/images/worklog/rds_08.png" alt="Cấu hình private connectivity và security group">
 
 ---
 
