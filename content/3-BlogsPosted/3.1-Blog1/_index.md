@@ -6,8 +6,6 @@ chapter: false
 pre: " <b> 3.1. </b> "
 ---
 
-# INTRODUCING AWS CONTINUUM FOR CODE VULNERABILITIES
-
 **Original publication source:** [AWS News Blog](https://aws.amazon.com/blogs/) — October 22, 2026
 **Author:** Esra Kayabali, Principal Solutions Architect at AWS
 **Community post:** [AWS Study Group - First Cloud Journey](https://www.facebook.com/groups/awsstudygroupfcj)
@@ -26,7 +24,7 @@ On October 22, 2026, AWS announced the general availability of **AWS Continuum f
 
 Unlike traditional alerting scanners, AWS Continuum establishes a closed-loop lifecycle that connects repository source code with live AWS infrastructure topology.
 
-![AWS Continuum architecture](/fcj-workshop-template/images/blogs/blog1-01.jpg)
+![AWS Continuum architecture](/fcj-workshop-template/images/blogs/continuum-architecture.png)
 
 *Figure 1. AWS Continuum connects repository code, AWS account context, isolated validation, AI remediation, and human-reviewed pull requests.*
 
@@ -41,7 +39,7 @@ Continuum's operational model is built on four core pillars:
 
 Within the AWS Management Console, the Continuum Overview dashboard provides centralized visibility across connected repositories, runtime environments, and collector health.
 
-![AWS Continuum overview](/fcj-workshop-template/images/blogs/blog1-02.jpg)
+![AWS Continuum overview](/fcj-workshop-template/images/blogs/blog1-01.jpg)
 
 *Figure 2. Continuum overview showing code integrations, environments, AWS collector status, and environment activity.*
 
@@ -58,7 +56,7 @@ The main workflow is:
 
 An initial **finding** is the scanner result. After Continuum evaluates exploitability and impact in the target environment, an eligible finding can become an **issue**. The issue view adds evidence, severity, reachability, validation status, impact, and blast-radius information.
 
-![Continuum environment issues](/fcj-workshop-template/images/blogs/blog1-03a.jpg)
+![Continuum environment issues](/fcj-workshop-template/images/blogs/blog1-02.jpg)
 
 *Figure 3. Environment overview and issues reported by Continuum.*
 
@@ -66,15 +64,19 @@ The issue list organizes results by operational severity and remediation readine
 
 ![Continuum findings list](/fcj-workshop-template/images/blogs/blog1-04.jpg)
 
-*Figure 4. Findings and their validation status in the environment.*
+*Figure 4. Findings list with severity, status, source, and reporting time.*
+
+![Continuum issue details](/fcj-workshop-template/images/blogs/blog1-03a.jpg)
+
+*Figure 5. Issue details and risk assessment in the environment.*
 
 Each issue includes a risk assessment covering exploitability, likelihood, impact, reachability, validation status, and blast radius. It also provides proof from source analysis or a validation run.
 
-![Continuum issue details](/fcj-workshop-template/images/blogs/blog1-03b.jpg)
+![Continuum proof and remediation](/fcj-workshop-template/images/blogs/blog1-03b.jpg)
 
-![Continuum proof and remediation](/fcj-workshop-template/images/blogs/blog1-03c.jpg)
+![Continuum contributing findings](/fcj-workshop-template/images/blogs/blog1-03c.jpg)
 
-*Figure 5. Issue details, source proof, risk assessment, remediation status, and patch information.*
+*Figure 6. Source proof, remediation status, patch information, and contributing findings.*
 
 When a suitable fix is identified, Continuum can generate a patch and open a pull request. A delivered patch is not automatically considered a complete fix: engineers must inspect the diff, run tests, assess impact, and merge through the project's normal review process.
 

@@ -6,8 +6,6 @@ chapter: false
 pre: " <b> 3.1. </b> "
 ---
 
-# GIỚI THIỆU AWS CONTINUUM CHO CODE VULNERABILITIES
-
 **Nguồn đăng ban đầu:** [AWS News Blog](https://aws.amazon.com/blogs/) — 22/10/2026
 **Tác giả:** Esra Kayabali, Principal Solutions Architect tại AWS
 **Bài đăng cộng đồng:** [AWS Study Group - First Cloud Journey](https://www.facebook.com/groups/awsstudygroupfcj)
@@ -26,7 +24,7 @@ Ngày 22/10/2026, AWS công bố general availability của **AWS Continuum for 
 
 Khác với scanner chỉ phát cảnh báo, AWS Continuum tạo một vòng đời khép kín kết nối source code trong repository với topology hạ tầng AWS thực tế.
 
-![Kiến trúc AWS Continuum](/fcj-workshop-template/images/blogs/blog1-01.jpg)
+![Kiến trúc AWS Continuum](/fcj-workshop-template/images/blogs/continuum-architecture.png)
 
 *Hình 1. AWS Continuum kết nối repository, ngữ cảnh AWS, sandbox xác thực, AI remediation và pull request được con người review.*
 
@@ -41,7 +39,7 @@ Mô hình hoạt động của Continuum dựa trên bốn trụ cột:
 
 Trong AWS Management Console, dashboard Continuum Overview cung cấp khả năng quan sát tập trung đối với repository, environment runtime và tình trạng collector.
 
-![AWS Continuum overview](/fcj-workshop-template/images/blogs/blog1-02.jpg)
+![AWS Continuum overview](/fcj-workshop-template/images/blogs/blog1-01.jpg)
 
 *Hình 2. Continuum overview hiển thị code integration, environment, AWS collector và hoạt động của environment.*
 
@@ -58,7 +56,7 @@ Luồng chính gồm:
 
 **Finding** là kết quả ban đầu do scanner tạo ra. Sau khi Continuum đánh giá exploitability và impact trong environment, finding phù hợp có thể trở thành **issue**. Issue bổ sung evidence, severity, reachability, validation status, impact và blast radius.
 
-![Continuum environment issues](/fcj-workshop-template/images/blogs/blog1-03a.jpg)
+![Continuum environment issues](/fcj-workshop-template/images/blogs/blog1-02.jpg)
 
 *Hình 3. Environment overview và các issue được Continuum ghi nhận.*
 
@@ -66,15 +64,19 @@ Danh sách issue sắp xếp kết quả theo operational severity và mức đ�
 
 ![Continuum findings list](/fcj-workshop-template/images/blogs/blog1-04.jpg)
 
-*Hình 4. Findings và trạng thái xác thực trong environment.*
+*Hình 4. Danh sách finding với severity, trạng thái, nguồn và thời điểm báo cáo.*
+
+![Continuum issue details](/fcj-workshop-template/images/blogs/blog1-03a.jpg)
+
+*Hình 5. Chi tiết issue và risk assessment trong environment.*
 
 Mỗi issue có risk assessment gồm exploitability, likelihood, impact, reachability, validation status và blast radius. Phần proof cho biết kết luận dựa trên source analysis hay validation run.
 
-![Continuum issue details](/fcj-workshop-template/images/blogs/blog1-03b.jpg)
+![Continuum proof and remediation](/fcj-workshop-template/images/blogs/blog1-03b.jpg)
 
-![Continuum proof and remediation](/fcj-workshop-template/images/blogs/blog1-03c.jpg)
+![Continuum contributing findings](/fcj-workshop-template/images/blogs/blog1-03c.jpg)
 
-*Hình 5. Chi tiết issue, source proof, risk assessment, remediation status và patch information.*
+*Hình 6. Source proof, remediation status, patch information và contributing findings.*
 
 Khi xác định được hướng sửa phù hợp, Continuum có thể tạo patch và mở pull request. Patch đã được tạo không đồng nghĩa lỗ hổng đã được xử lý hoàn toàn: engineer vẫn cần xem diff, chạy test, đánh giá tác động và merge theo quy trình review của dự án.
 
