@@ -1,8 +1,8 @@
 ---
 title: "Bằng chứng mạng và bảo mật nền tảng"
-weight: 12
+weight: 11
 chapter: false
-pre: " <b> 5.12. </b> "
+pre: " <b> 5.11. </b> "
 ---
 
 Phần này ghi lại nền tảng mạng AWS của O2: VPC `aem-demo-vpc`, subnet public/private, route table tách biệt, không dùng NAT Gateway và Security Group theo nguyên tắc least privilege.
@@ -20,17 +20,17 @@ Mục tiêu là giới hạn entry point public ở tầng EC2, còn database n�
 
 Trong **VPC → Your VPCs**, chọn `aem-demo-vpc` và xác nhận DNS hostnames/DNS resolution đã bật. Sau đó mở **Subnets** để kiểm tra `aem-public-a` được tách khỏi `aem-private-a` và `aem-private-b`.
 
-![Chi tiết aem-demo-vpc](/fcj-workshop-template/images/5.12_1-vpc.png)
+![Chi tiết aem-demo-vpc](/fcj-workshop-template/images/5.11_1-vpc.png)
 
-*Hình 5.12-1. Chi tiết VPC.*
+*Hình 5.11-1. Chi tiết VPC.*
 
-![Public route table](/fcj-workshop-template/images/5.12_3-public-route-table-details.png)
+![Public route table](/fcj-workshop-template/images/5.11_3-public-route-table-details.png)
 
-*Hình 5.12-2. Public route table và route qua Internet Gateway.*
+*Hình 5.11-2. Public route table và route qua Internet Gateway.*
 
-![Private route table](/fcj-workshop-template/images/5.12_4-private-route-table-details.png)
+![Private route table](/fcj-workshop-template/images/5.11_4-private-route-table-details.png)
 
-*Hình 5.12-3. Private route table chỉ có route nội bộ.*
+*Hình 5.11-3. Private route table chỉ có route nội bộ.*
 
 Phân tách này thể hiện rõ luồng dự kiến: HTTP/HTTPS từ Internet đi vào EC2 web tier, còn RDS trong private subnet chỉ được truy cập qua quan hệ giữa các Security Group.
 
@@ -43,13 +43,13 @@ Phân tách này thể hiện rõ luồng dự kiến: HTTP/HTTPS từ Internet 
 
 EC2 Security Group có rule web nhưng không có port 22. RDS Security Group dùng ID của EC2 group làm source thay vì mở PostgreSQL cho Internet.
 
-![Rule của EC2 Security Group](/fcj-workshop-template/images/5.12_5-ec2-security-group-rules.png)
+![Rule của EC2 Security Group](/fcj-workshop-template/images/5.11_5-ec2-security-group-rules.png)
 
-*Hình 5.12-4. Rule của EC2 Security Group.*
+*Hình 5.11-4. Rule của EC2 Security Group.*
 
-![Rule của RDS Security Group](/fcj-workshop-template/images/5.12_6-rds-security-group-rules.png)
+![Rule của RDS Security Group](/fcj-workshop-template/images/5.11_6-rds-security-group-rules.png)
 
-*Hình 5.12-5. RDS PostgreSQL chỉ nhận kết nối từ EC2 Security Group.*
+*Hình 5.11-5. RDS PostgreSQL chỉ nhận kết nối từ EC2 Security Group.*
 
 Đây là bằng chứng cho O2: application host có thể kết nối database, nhưng client Internet tùy ý thì không.
 
@@ -57,9 +57,9 @@ EC2 Security Group có rule web nhưng không có port 22. RDS Security Group d�
 
 Implementation và runbook nằm trong `docs/aws-o2-vpc-security-groups.md` và `infra/`; tài liệu không chứa ID hoặc ARN thật cần che giấu.
 
-![Tài liệu repository](/fcj-workshop-template/images/5.12_7-github-docs.png)
+![Tài liệu repository](/fcj-workshop-template/images/5.11_7-github-docs.png)
 
-*Hình 5.12-6. Tài liệu repository và thư mục hạ tầng.*
+*Hình 5.11-6. Tài liệu repository và thư mục hạ tầng.*
 
 ### Checklist xác minh
 

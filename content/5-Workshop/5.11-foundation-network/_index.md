@@ -1,8 +1,8 @@
 ---
 title: "Foundation Network & Security Evidence"
-weight: 12
+weight: 11
 chapter: false
-pre: " <b> 5.12. </b> "
+pre: " <b> 5.11. </b> "
 ---
 
 This evidence records the AWS networking foundation delivered for O2: a dedicated `aem-demo-vpc`, public and private subnets, separate route tables, no NAT Gateway, and least-privilege security groups.
@@ -20,17 +20,17 @@ The goal is to keep the public entry point limited to the EC2 web tier while the
 
 In **VPC → Your VPCs**, select `aem-demo-vpc` and confirm that DNS hostnames and DNS resolution are enabled. Then open **Subnets** and verify that the `aem-public-a` subnet is separated from `aem-private-a` and `aem-private-b`.
 
-![aem-demo-vpc details](/fcj-workshop-template/images/5.12_1-vpc.png)
+![aem-demo-vpc details](/fcj-workshop-template/images/5.11_1-vpc.png)
 
-*Figure 5.12-1. VPC details.*
+*Figure 5.11-1. VPC details.*
 
-![Public route table](/fcj-workshop-template/images/5.12_3-public-route-table-details.png)
+![Public route table](/fcj-workshop-template/images/5.11_3-public-route-table-details.png)
 
-*Figure 5.12-2. Public route table and Internet Gateway route.*
+*Figure 5.11-2. Public route table and Internet Gateway route.*
 
-![Private route table](/fcj-workshop-template/images/5.12_4-private-route-table-details.png)
+![Private route table](/fcj-workshop-template/images/5.11_4-private-route-table-details.png)
 
-*Figure 5.12-3. Private route table with local-only routing.*
+*Figure 5.11-3. Private route table with local-only routing.*
 
 This split makes the intended traffic flow explicit: Internet-facing HTTP/HTTPS reaches the EC2 web tier, while RDS is placed in private subnets and is reachable only through the database security-group relationship.
 
@@ -43,13 +43,13 @@ This split makes the intended traffic flow explicit: Internet-facing HTTP/HTTPS 
 
 The EC2 group has web ingress rules but no port 22 rule. The RDS group uses the EC2 security-group ID as its source instead of opening PostgreSQL to the public Internet.
 
-![EC2 security group rules](/fcj-workshop-template/images/5.12_5-ec2-security-group-rules.png)
+![EC2 security group rules](/fcj-workshop-template/images/5.11_5-ec2-security-group-rules.png)
 
-*Figure 5.12-4. EC2 security group rules.*
+*Figure 5.11-4. EC2 security group rules.*
 
-![RDS security group rule](/fcj-workshop-template/images/5.12_6-rds-security-group-rules.png)
+![RDS security group rule](/fcj-workshop-template/images/5.11_6-rds-security-group-rules.png)
 
-*Figure 5.12-5. RDS PostgreSQL access restricted to the EC2 security group.*
+*Figure 5.11-5. RDS PostgreSQL access restricted to the EC2 security group.*
 
 This is the evidence for O2: the application host can reach the database, but arbitrary Internet clients cannot.
 
@@ -57,9 +57,9 @@ This is the evidence for O2: the application host can reach the database, but ar
 
 The implementation and runbook are kept in `docs/aws-o2-vpc-security-groups.md` and `infra/`; real IDs and ARNs are not hard-coded in the documentation.
 
-![Repository documentation](/fcj-workshop-template/images/5.12_7-github-docs.png)
+![Repository documentation](/fcj-workshop-template/images/5.11_7-github-docs.png)
 
-*Figure 5.12-6. Repository documentation and infrastructure folders.*
+*Figure 5.11-6. Repository documentation and infrastructure folders.*
 
 ### Verification checklist
 

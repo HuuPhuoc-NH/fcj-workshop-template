@@ -1,8 +1,8 @@
 ---
 title: "Xác thực và kiểm tra Cognito"
-weight: 16
+weight: 15
 chapter: false
-pre: " <b> 5.16. </b> "
+pre: " <b> 5.15. </b> "
 ---
 
 Phần này ghi lại O8: nền tảng Cognito của browser application và các bước cần thiết để kiểm tra đăng nhập end-to-end. Nội dung bao gồm user pool, public SPA app client, RBAC group và callback URL cuối cùng.
@@ -20,25 +20,25 @@ Phần bằng chứng tách setting quan sát được trong AWS khỏi browser 
 
 Mở **Amazon Cognito → User pools**, chọn `exammaker-dev-users` và xác nhận region Singapore, số user và feature plan. Đây là identity store mà application sử dụng.
 
-![Cognito user pool](/fcj-workshop-template/images/5.16_1-cognito-user-pool.png)
+![Cognito user pool](/fcj-workshop-template/images/5.15_1-cognito-user-pool.png)
 
-*Hình 5.16-1. Tổng quan Cognito user pool của project.*
+*Hình 5.15-1. Tổng quan Cognito user pool của project.*
 
 ## Bước 2: Kiểm tra role group
 
 Mở **User management → Groups** và xác nhận ba role của application: `admin`, `head`, `teacher`. Kiểm tra precedence được dùng khi một user thuộc nhiều group.
 
-![Cognito groups](/fcj-workshop-template/images/5.16_3-cognito-groups.png)
+![Cognito groups](/fcj-workshop-template/images/5.15_3-cognito-groups.png)
 
-*Hình 5.16-2. Các Cognito group dùng cho phân quyền ứng dụng.*
+*Hình 5.15-2. Các Cognito group dùng cho phân quyền ứng dụng.*
 
 ## Bước 3: Kiểm tra public app client
 
 Mở **Applications → App clients**, chọn `exammaker-dev-spa` và xác nhận đây là public client an toàn cho browser, không có client secret. Kiểm tra token revocation và thời hạn access/ID token cùng refresh token theo tài liệu. Public client tuyệt đối không được nhúng secret trong frontend code.
 
-![Cognito app client](/fcj-workshop-template/images/5.16_2-cognito-app-client.png)
+![Cognito app client](/fcj-workshop-template/images/5.15_2-cognito-app-client.png)
 
-*Hình 5.16-3. Danh sách Cognito app client của project.*
+*Hình 5.15-3. Danh sách Cognito app client của project.*
 
 ## Bước 4: Hoàn tất kiểm tra trên trình duyệt
 

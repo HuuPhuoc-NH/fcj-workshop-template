@@ -1,8 +1,8 @@
 ---
 title: "Domain, S3 và kiến trúc phân phối"
-weight: 14
+weight: 13
 chapter: false
-pre: " <b> 5.14. </b> "
+pre: " <b> 5.13. </b> "
 ---
 
 Phần này tổng hợp O4 và O5: luồng domain/HTTPS và thiết kế lưu trữ/phân phối artifact qua S3. Repository hiện tại ghi nhận thay đổi kiến trúc, vì vậy trang này tách thiết kế CloudFront ban đầu khỏi luồng EC2/Nginx đang hoạt động.
@@ -24,9 +24,9 @@ Trang này tách thiết kế phân phối ban đầu khỏi trạng thái đang
 
 Frontend bucket chứa static release output, còn backend bucket giữ release artifact để deploy lặp lại và rollback. Cả hai bucket cần được giữ private và truy cập bằng IAM role của project.
 
-![Các S3 bucket của project](/fcj-workshop-template/images/5.14_1-s3-buckets.png)
+![Các S3 bucket của project](/fcj-workshop-template/images/5.13_1-s3-buckets.png)
 
-*Hình 5.14-1. Danh sách S3 bucket gồm nơi lưu frontend và backend artifact.*
+*Hình 5.13-1. Danh sách S3 bucket gồm nơi lưu frontend và backend artifact.*
 
 ### Bước 2: Kiểm tra HTTPS delivery host
 
@@ -34,9 +34,9 @@ Luồng HTTPS hiện tại là Nginx và Certbot trên EC2; runbook là `docs/aw
 
 EC2 là origin hiện tại. Nginx terminate HTTPS, forward `/api` tới backend service và phục vụ frontend build. Hook gia hạn certificate được quản lý cùng cấu hình deploy.
 
-![Bằng chứng delivery host](/fcj-workshop-template/images/5.13_2-ec2-instance-overview.png)
+![Bằng chứng delivery host](/fcj-workshop-template/images/5.12_2-ec2-instance-overview.png)
 
-*Hình 5.14-2. EC2 delivery host của kiến trúc hiện tại.*
+*Hình 5.13-2. EC2 delivery host của kiến trúc hiện tại.*
 
 Ảnh EC2 là bằng chứng hạ tầng hỗ trợ; domain, certificate, security header và cơ chế renewal được mô tả trong runbook, không kết luận chỉ từ ảnh này.
 

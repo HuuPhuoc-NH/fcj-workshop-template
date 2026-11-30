@@ -1,8 +1,8 @@
 ---
 title: "Domain, S3 & Delivery Architecture"
-weight: 14
+weight: 13
 chapter: false
-pre: " <b> 5.14. </b> "
+pre: " <b> 5.13. </b> "
 ---
 
 This section consolidates O4 and O5: the HTTPS domain path and the S3-based artifact/delivery design. The current repository records an architecture change, so the page distinguishes the original CloudFront plan from the active EC2/Nginx delivery path.
@@ -24,9 +24,9 @@ This page separates the original delivery design from the current deployed state
 
 The frontend bucket contains the static release output, while the backend bucket keeps deployable release artifacts for repeatable deployment and rollback. Keep both buckets private and access them through the project IAM roles.
 
-![Project S3 buckets](/fcj-workshop-template/images/5.14_1-s3-buckets.png)
+![Project S3 buckets](/fcj-workshop-template/images/5.13_1-s3-buckets.png)
 
-*Figure 5.14-1. AWS S3 bucket inventory showing the frontend and backend artifact stores.*
+*Figure 5.13-1. AWS S3 bucket inventory showing the frontend and backend artifact stores.*
 
 ### Step 2: Verify the HTTPS delivery host
 
@@ -34,9 +34,9 @@ The active HTTPS path is Nginx and Certbot on EC2; the domain/HTTPS runbook is `
 
 The EC2 instance is the current origin. Nginx terminates HTTPS and forwards `/api` traffic to the backend service while serving the frontend build. The certificate renewal hook is maintained with the deployment configuration.
 
-![Delivery host evidence](/fcj-workshop-template/images/5.13_2-ec2-instance-overview.png)
+![Delivery host evidence](/fcj-workshop-template/images/5.12_2-ec2-instance-overview.png)
 
-*Figure 5.14-2. The EC2 delivery host used by the current architecture.*
+*Figure 5.13-2. The EC2 delivery host used by the current architecture.*
 
 The EC2 screenshot is supporting infrastructure evidence; the domain, certificate, Nginx headers, and renewal behavior are documented in the runbook rather than claimed by this image alone.
 

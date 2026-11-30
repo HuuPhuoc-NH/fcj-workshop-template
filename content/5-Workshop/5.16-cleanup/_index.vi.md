@@ -1,9 +1,9 @@
 ---
 title: "Dọn dẹp tài nguyên"
 date: 2026-11-29
-weight: 11
+weight: 16
 chapter: false
-pre: " <b> 5.11. </b> "
+pre: " <b> 5.16. </b> "
 ---
 
 Tài liệu hướng dẫn quy trình giải phóng toàn bộ tài nguyên hạ tầng của dự án **AI Exam Maker** tại region **`ap-southeast-1` (Singapore)** sau khi hoàn tất demo và đánh giá dự án, đảm bảo không phát sinh chi phí ngầm ngoài ý muốn.
@@ -23,7 +23,7 @@ Amazon S3 không cho phép xóa trực tiếp bucket còn dữ liệu, vì vậy
 3. Bấm **Empty** → nhập `permanently delete` để xóa toàn bộ object và version.
 4. Quay lại danh sách, chọn bucket lần nữa và bấm **Delete**.
 
-<img src="/fcj-workshop-template/images/5-Workshop/5.11-cleanup/01-s3-empty-delete.png" alt="Làm rỗng và xóa các S3 Bucket">
+<img src="/fcj-workshop-template/images/5-Workshop/5.16-cleanup/01-s3-empty-delete.png" alt="Làm rỗng và xóa các S3 Bucket">
 
 ## Bước 2: Xóa Amazon RDS PostgreSQL và kiểm tra Snapshot
 
@@ -31,14 +31,14 @@ Amazon S3 không cho phép xóa trực tiếp bucket còn dữ liệu, vì vậy
 2. Chọn **`exammaker-dev-pg`** (`PostgreSQL`, `db.t4g.micro`). Nếu đã bật **Deletion protection**, chọn **Modify**, bỏ chọn và **Apply immediately** trước khi xóa.
 3. Bấm **Actions** → **Delete**.
 
-<img src="/fcj-workshop-template/images/5-Workshop/5.11-cleanup/02-rds-select-delete.png" alt="Chọn xóa cơ sở dữ liệu RDS PostgreSQL">
+<img src="/fcj-workshop-template/images/5-Workshop/5.16-cleanup/02-rds-select-delete.png" alt="Chọn xóa cơ sở dữ liệu RDS PostgreSQL">
 
 4. Trong hộp thoại xác nhận:
    - **Bỏ chọn** `Create final snapshot` để tránh phí lưu snapshot.
    - **Bỏ chọn** `Retain automated backups` để không giữ backup có tính phí.
    - Gõ `delete me` vào ô xác nhận và bấm **Delete**.
 
-<img src="/fcj-workshop-template/images/5-Workshop/5.11-cleanup/03-rds-confirm-delete.png" alt="Xác nhận xóa RDS không giữ snapshot và backup">
+<img src="/fcj-workshop-template/images/5-Workshop/5.16-cleanup/03-rds-confirm-delete.png" alt="Xác nhận xóa RDS không giữ snapshot và backup">
 
 {{% notice warning %}}
 **Kiểm tra bổ sung (Manual Snapshots):** Manual Snapshot tạo trước migration hoặc diễn tập khôi phục không tự động bị xóa khi xóa DB. Vào **Snapshots → Manual** và xóa các snapshot dự án còn lại bằng **Actions → Delete snapshot**.
@@ -50,11 +50,11 @@ Amazon S3 không cho phép xóa trực tiếp bucket còn dữ liệu, vì vậy
 2. Chọn **`aem-exammaker-ec2`** (`t4g.small`).
 3. Bấm **Instance state** → **Terminate (delete) instance**.
 
-<img src="/fcj-workshop-template/images/5-Workshop/5.11-cleanup/04-ec2-select-terminate.png" alt="Chọn Terminate cho EC2 instance">
+<img src="/fcj-workshop-template/images/5-Workshop/5.16-cleanup/04-ec2-select-terminate.png" alt="Chọn Terminate cho EC2 instance">
 
 4. Trong hộp thoại xác nhận, kiểm tra `Termination protection: Disabled` và root EBS (`30 GiB gp3`) sẽ được xóa cùng instance, sau đó bấm **Terminate (delete)**.
 
-<img src="/fcj-workshop-template/images/5-Workshop/5.11-cleanup/05-ec2-confirm-terminate.png" alt="Xác nhận Terminate EC2 và xóa root EBS">
+<img src="/fcj-workshop-template/images/5-Workshop/5.16-cleanup/05-ec2-confirm-terminate.png" alt="Xác nhận Terminate EC2 và xóa root EBS">
 
 {{% notice warning %}}
 **Kiểm tra bổ sung (Unattached EBS):** Sau khi instance chuyển sang `Terminated`, vào **Elastic Block Store → Volumes**, lọc `Volume state = Available`. Nếu còn volume rời của dự án, chọn **Actions → Delete volume** để tránh phí lưu trữ.
@@ -68,7 +68,7 @@ AWS tính **$0.005/giờ (khoảng $3.65/tháng)** cho Public IPv4/Elastic IP đ
 2. Chọn Elastic IP dự án **`aem-exammaker-eip`** sau khi EC2 chuyển sang `Terminated` (hoặc disassociate trước).
 3. Bấm **Actions** → **Release Elastic IP addresses** → **Release**.
 
-<img src="/fcj-workshop-template/images/5-Workshop/5.11-cleanup/06-eip-release.png" alt="Release Elastic IP của dự án">
+<img src="/fcj-workshop-template/images/5-Workshop/5.16-cleanup/06-eip-release.png" alt="Release Elastic IP của dự án">
 
 ## Bước 5: Rà soát tài nguyên mạng và dọn dịch vụ phụ trợ
 
@@ -76,7 +76,7 @@ AWS tính **$0.005/giờ (khoảng $3.65/tháng)** cho Public IPv4/Elastic IP đ
    - Kiểm tra **EC2 → Load Balancing → Load Balancers** và xác nhận danh sách trống.
    - Kiểm tra **VPC → NAT gateways** và xác nhận danh sách trống.
 
-<img src="/fcj-workshop-template/images/5-Workshop/5.11-cleanup/07-lb-nat-audit.png" alt="Xác nhận không còn Load Balancer và NAT Gateway">
+<img src="/fcj-workshop-template/images/5-Workshop/5.16-cleanup/07-lb-nat-audit.png" alt="Xác nhận không còn Load Balancer và NAT Gateway">
 
 2. **Dọn các dịch vụ cấu hình và giám sát còn lại:**
    - **Route 53:** nếu có Hosted Zone, xóa record `A`/`CNAME` và Hosted Zone của dự án.

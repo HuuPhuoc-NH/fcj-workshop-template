@@ -1,8 +1,8 @@
 ---
 title: "Cognito Authentication & Verification"
-weight: 16
+weight: 15
 chapter: false
-pre: " <b> 5.16. </b> "
+pre: " <b> 5.15. </b> "
 ---
 
 This section documents O8: the Cognito foundation used by the browser application and the checks required for an end-to-end login. It covers the user pool, public SPA app client, RBAC groups, and the final callback URL verification.
@@ -20,25 +20,25 @@ The evidence separates settings observed in AWS from the browser test. A configu
 
 Open **Amazon Cognito → User pools**, select `exammaker-dev-users`, and confirm the Singapore region, user count, and feature plan. This pool is the identity store used by the application.
 
-![Cognito user pool](/fcj-workshop-template/images/5.16_1-cognito-user-pool.png)
+![Cognito user pool](/fcj-workshop-template/images/5.15_1-cognito-user-pool.png)
 
-*Figure 5.16-1. Cognito user-pool overview for the project.*
+*Figure 5.15-1. Cognito user-pool overview for the project.*
 
 ## Step 2: Verify the role groups
 
 Open **User management → Groups** and confirm the three application roles: `admin`, `head`, and `teacher`. Check the precedence values used by the application when a user belongs to more than one group.
 
-![Cognito groups](/fcj-workshop-template/images/5.16_3-cognito-groups.png)
+![Cognito groups](/fcj-workshop-template/images/5.15_3-cognito-groups.png)
 
-*Figure 5.16-2. Cognito groups used for application authorization.*
+*Figure 5.15-2. Cognito groups used for application authorization.*
 
 ## Step 3: Verify the public app client
 
 Open **Applications → App clients**, select `exammaker-dev-spa`, and confirm that it is a browser-safe public client with no client secret. Check token revocation and the documented access/ID-token and refresh-token lifetimes. A public client must never embed a secret in frontend code.
 
-![Cognito app client](/fcj-workshop-template/images/5.16_2-cognito-app-client.png)
+![Cognito app client](/fcj-workshop-template/images/5.15_2-cognito-app-client.png)
 
-*Figure 5.16-3. The project Cognito app-client inventory.*
+*Figure 5.15-3. The project Cognito app-client inventory.*
 
 ## Step 4: Complete the browser verification
 

@@ -1,8 +1,8 @@
 ---
 title: "EC2, EBS, Elastic IP và SSM Runtime"
-weight: 13
+weight: 12
 chapter: false
-pre: " <b> 5.13. </b> "
+pre: " <b> 5.12. </b> "
 ---
 
 Phần này ghi lại O3: EC2 runtime nhỏ gọn, root EBS mã hóa, Elastic IP của project, truy cập bằng SSM Session Manager và instance profile theo least privilege.
@@ -23,37 +23,37 @@ Các bằng chứng được sắp xếp từ compute đến storage, network id
 
 Mở **EC2 → Instances**, chọn `aem-exammaker-ec2` và xác nhận instance đang Running, health check đạt và loại máy là `t4g.small`. Private address dùng cho giao tiếp trong VPC; public/Elastic IP cung cấp endpoint ổn định cho demo.
 
-![EC2 instance đang chạy](/fcj-workshop-template/images/5.13_1-ec2-instance.png)
+![EC2 instance đang chạy](/fcj-workshop-template/images/5.12_1-ec2-instance.png)
 
-*Hình 5.13-1. EC2 project đang ở trạng thái Running.*
+*Hình 5.12-1. EC2 project đang ở trạng thái Running.*
 
 Trong phần overview cần thấy public/private address, availability zone và identity của instance. Đây là bằng chứng runtime đã triển khai; credential và ARN đầy đủ không được đưa vào Workshop.
 
-![Tổng quan EC2 instance](/fcj-workshop-template/images/5.13_2-ec2-instance-overview.png)
+![Tổng quan EC2 instance](/fcj-workshop-template/images/5.12_2-ec2-instance-overview.png)
 
-*Hình 5.13-2. Tổng quan EC2 với trạng thái runtime và địa chỉ mạng.*
+*Hình 5.12-2. Tổng quan EC2 với trạng thái runtime và địa chỉ mạng.*
 
 ## Bước 2: Kiểm tra EBS mã hóa
 
 Từ tab **Storage** của instance, xác nhận root device là `/dev/xvda`, loại volume là `gp3`, dung lượng 30 GiB và encryption đã bật. Root storage mã hóa bảo vệ disk runtime mà không làm thay đổi quy trình deploy.
 
-![Tổng quan EBS volume](/fcj-workshop-template/images/5.13_3-ebs-volume.png)
+![Tổng quan EBS volume](/fcj-workshop-template/images/5.12_3-ebs-volume.png)
 
-*Hình 5.13-3. Root EBS volume của project và các thiết lập storage.*
+*Hình 5.12-3. Root EBS volume của project và các thiết lập storage.*
 
 ## Bước 3: Kiểm tra network identity tĩnh
 
 Mở **EC2 → Network & Security → Elastic IPs** và xác nhận Elastic IP của project vẫn gắn với runtime. Địa chỉ ổn định giúp HTTPS endpoint không thay đổi khi restart instance trong lúc kiểm thử.
 
-Bằng chứng public subnet và route table ở phần 5.12 bổ sung cho bước này: EC2 nằm ở public subnet, còn RDS chỉ cho phép truy cập từ security group của EC2.
+Bằng chứng public subnet và route table ở phần 5.11 bổ sung cho bước này: EC2 nằm ở public subnet, còn RDS chỉ cho phép truy cập từ security group của EC2.
 
 ## Bước 4: Kiểm tra quản trị không dùng SSH bằng SSM
 
 Mở **Systems Manager → Fleet Manager → Managed nodes** và xác nhận `aem-exammaker-ec2` đang online. Dùng **Session Manager** cho phiên quản trị thay vì mở inbound TCP port 22.
 
-![SSM managed node](/fcj-workshop-template/images/5.13_4-ssm-managed-node.png)
+![SSM managed node](/fcj-workshop-template/images/5.12_4-ssm-managed-node.png)
 
-*Hình 5.13-4. Systems Manager hiển thị node của project đã được quản lý và online.*
+*Hình 5.12-4. Systems Manager hiển thị node của project đã được quản lý và online.*
 
 ## Bước 5: Kiểm tra instance profile
 

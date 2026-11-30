@@ -1,8 +1,8 @@
 ---
 title: "GitHub OIDC và bằng chứng CI/CD"
-weight: 15
+weight: 14
 chapter: false
-pre: " <b> 5.15. </b> "
+pre: " <b> 5.14. </b> "
 ---
 
 Phần này ghi lại O6 và O7. GitHub Actions xác thực với AWS qua OIDC; backend/frontend deploy role được tách riêng và giới hạn quyền cho project.
@@ -20,25 +20,25 @@ Mục tiêu là loại bỏ AWS access key tĩnh khỏi CI/CD. Mỗi workflow nh
 
 Mở **IAM → Identity providers** và xác nhận `token.actions.githubusercontent.com`. Sau đó vào **IAM → Roles**, lọc theo `aem-`. Hai deploy role backend/frontend phải hiển thị GitHub OIDC là trusted entity; trust condition phải giới hạn đúng repository và nhánh `main`.
 
-![GitHub OIDC provider](/fcj-workshop-template/images/5.15_1-oidc-provider.png)
+![GitHub OIDC provider](/fcj-workshop-template/images/5.14_1-oidc-provider.png)
 
-*Hình 5.15-1. IAM identity providers hiển thị GitHub Actions OIDC provider.*
+*Hình 5.14-1. IAM identity providers hiển thị GitHub Actions OIDC provider.*
 
 ## Bước 2: Kiểm tra deploy role
 
 Xác nhận hai role `aem-github-backend-deploy-role` và `aem-github-frontend-deploy-role`. Backend role chỉ cần quyền publish backend release và trigger luồng deploy đã ghi; frontend role cần quyền S3 delivery cùng các action deploy frontend.
 
-![GitHub deployment roles](/fcj-workshop-template/images/5.15_2-iam-roles.png)
+![GitHub deployment roles](/fcj-workshop-template/images/5.14_2-iam-roles.png)
 
-*Hình 5.15-2. IAM Roles được lọc theo prefix project, gồm hai deploy role.*
+*Hình 5.14-2. IAM Roles được lọc theo prefix project, gồm hai deploy role.*
 
 ## Bước 3: Kiểm tra workflow deployment
 
 Mở tab **Actions** của repository và kiểm tra các run mới nhất của CI, deploy backend và deploy frontend. Backend run thành công sẽ publish release tới EC2; frontend run thành công sẽ sync static build lên S3. Khi run lỗi, xem workflow log thay vì chỉ dựa vào dòng tổng quan màu xanh.
 
-![Lịch sử GitHub Actions](/fcj-workshop-template/images/5.15_3-actions-runs.png)
+![Lịch sử GitHub Actions](/fcj-workshop-template/images/5.14_3-actions-runs.png)
 
-*Hình 5.15-3. Lịch sử workflow GitHub Actions dùng để xác minh CI/CD.*
+*Hình 5.14-3. Lịch sử workflow GitHub Actions dùng để xác minh CI/CD.*
 
 ## Bước 4: Kiểm tra khả năng rollback
 
