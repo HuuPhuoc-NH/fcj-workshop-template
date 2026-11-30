@@ -1,5 +1,5 @@
 ---
-title: "WORKLOG"
+title: "Worklog"
 date: 2026-11-23
 weight: 1
 chapter: false
