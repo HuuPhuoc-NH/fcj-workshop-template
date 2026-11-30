@@ -4,6 +4,8 @@ date: 2026-11-29
 weight: 2
 chapter: false
 pre: " <b> 3.2. </b> "
+aliases:
+  - /3-blogs-posted/3.2-blog3/
 ---
 
 CloudFront is often used to deliver static frontends quickly and reliably. In a new environment, however, a distribution may be delayed by access permissions, DNS and HTTPS setup, account limits, or the need to test an application quickly. An alternative deployment path is:

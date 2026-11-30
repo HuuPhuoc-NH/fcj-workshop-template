@@ -4,6 +4,8 @@ date: 2026-11-29
 weight: 2
 chapter: false
 pre: " <b> 3.2. </b> "
+aliases:
+  - /3-blogs-posted/3.2-blog3/
 ---
 
 CloudFront thường được dùng để phân phối frontend tĩnh nhanh và ổn định. Tuy nhiên trong môi trường mới, việc tạo distribution có thể bị trì hoãn bởi quyền truy cập, DNS và HTTPS, giới hạn tài khoản hoặc nhu cầu kiểm thử ứng dụng nhanh. Một luồng triển khai thay thế là:
