@@ -84,5 +84,6 @@ AWS charges **$0.005/hour (about $3.65/month)** for every Public IPv4/Elastic IP
    - **SQS:** delete `exammaker-dev-ai-jobs` and `exammaker-dev-ai-jobs-dlq`.
    - **Cognito:** delete the `exammaker-dev-users` User Pool.
    - **SSM Parameter Store:** delete parameters under `/exammaker/dev/*` and `/exammaker-ops/dev/*`.
-   - **IAM & VPC:** delete the project IAM roles (`aem-exammaker-ec2-role`, `aem-github-*-deploy-role`) and delete `aem-demo-vpc` after confirming it is no longer shared.
+   - **IAM & OIDC:** delete the project IAM roles (`aem-exammaker-ec2-role`, `aem-github-*-deploy-role`), then delete the GitHub OIDC provider `token.actions.githubusercontent.com` after confirming no other repository uses it.
+   - **VPC:** delete `aem-demo-vpc` after confirming it is no longer shared.
    - **Final verification:** after 24 hours, open **AWS Billing and Cost Management → Bills** and confirm that no services continue accruing hourly charges.

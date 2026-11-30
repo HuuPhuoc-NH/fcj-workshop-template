@@ -84,5 +84,6 @@ AWS tính **$0.005/giờ (khoảng $3.65/tháng)** cho Public IPv4/Elastic IP đ
    - **SQS:** xóa `exammaker-dev-ai-jobs` và `exammaker-dev-ai-jobs-dlq`.
    - **Cognito:** xóa User Pool `exammaker-dev-users`.
    - **SSM Parameter Store:** xóa parameter dưới `/exammaker/dev/*` và `/exammaker-ops/dev/*`.
-   - **IAM & VPC:** xóa các IAM Role dự án (`aem-exammaker-ec2-role`, `aem-github-*-deploy-role`) và xóa `aem-demo-vpc` sau khi chắc chắn không dùng chung.
+   - **IAM & OIDC:** xóa các IAM Role dự án (`aem-exammaker-ec2-role`, `aem-github-*-deploy-role`), sau đó xóa GitHub OIDC provider `token.actions.githubusercontent.com` sau khi xác nhận không còn repository nào khác sử dụng provider này.
+   - **VPC:** xóa `aem-demo-vpc` sau khi chắc chắn không dùng chung.
    - **Kiểm tra cuối:** sau 24 giờ, mở **AWS Billing and Cost Management → Bills** để xác nhận không còn dịch vụ phát sinh phí theo giờ.
