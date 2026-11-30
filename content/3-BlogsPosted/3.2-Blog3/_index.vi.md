@@ -1,9 +1,9 @@
 ---
 title: "Session Policies trong Amazon EKS Pod Identity"
 date: 2024-01-01
-weight: 4
+weight: 2
 chapter: false
-pre: " <b> 3.4. </b> "
+pre: " <b> 3.2. </b> "
 ---
 
 ## 1. Tổng quan
