@@ -5,49 +5,62 @@ chapter: false
 pre: " <b> 5.13. </b> "
 ---
 
-Phần này ghi lại O3: EC2 runtime, root EBS mã hóa, Elastic IP tĩnh, kết nối SSM Session Manager và instance profile theo least privilege.
+Phần này ghi lại O3: EC2 runtime nhỏ gọn, root EBS mã hóa, Elastic IP của project, truy cập bằng SSM Session Manager và instance profile theo least privilege.
 
-Runtime được chọn nhỏ để phù hợp demo tiết kiệm chi phí. Các bước dưới đây nối compute instance, storage, network identity và quyền quản trị thành một chuỗi có thể kiểm tra.
+Các bằng chứng được sắp xếp từ compute đến storage, network identity và quản trị. Chuỗi kiểm tra này cho thấy runtime có thể vận hành cho demo mà không cần mở SSH hoặc giữ private key dài hạn.
+
+## Tổng quan bằng chứng runtime
+
+| Tài nguyên | Cấu hình cần đạt | Cách kiểm tra |
+| --- | --- | --- |
+| EC2 | `aem-exammaker-ec2`, `t4g.small`, đang chạy | Trạng thái instance và health check |
+| Root storage | gp3 mã hóa, 30 GiB, `/dev/xvda` | Storage tab / EBS volume |
+| Network identity | Elastic IP của project tại `ap-southeast-1` | Elastic IP inventory |
+| Quản trị | Managed node qua SSM, không inbound SSH | Systems Manager Fleet Manager |
+| Quyền | Role tin cậy EC2, quyền theo project | IAM role và policy |
 
 ## Bước 1: Kiểm tra EC2 runtime
 
-- **EC2:** `aem-exammaker-ec2`, loại máy `t4g.small`, đang chạy trong public subnet và health check đạt.
-- **Storage:** root EBS gp3 được mã hóa, 30 GiB, gắn tại `/dev/xvda`.
-- **Quản trị:** node đã được quản lý và online trong Systems Manager Fleet Manager, nên không cần SSH.
-- **IAM:** role của instance được EC2 tin cậy và có các policy runtime/read cho SQS, Bedrock, SSM, Cognito và Parameter Store.
+Mở **EC2 → Instances**, chọn `aem-exammaker-ec2` và xác nhận instance đang Running, health check đạt và loại máy là `t4g.small`. Private address dùng cho giao tiếp trong VPC; public/Elastic IP cung cấp endpoint ổn định cho demo.
 
 ![EC2 instance đang chạy](/fcj-workshop-template/images/5.13_1-ec2-instance.png)
 
-*Hình 5.13-1. EC2 project với địa chỉ public và private.*
+*Hình 5.13-1. EC2 project đang ở trạng thái Running.*
 
-Instance `aem-exammaker-ec2` nằm tại `ap-southeast-1`. Console thể hiện loại `t4g.small`, trạng thái Running, health check đạt và private address dùng trong VPC.
+Trong phần overview cần thấy public/private address, availability zone và identity của instance. Đây là bằng chứng runtime đã triển khai; credential và ARN đầy đủ không được đưa vào Workshop.
 
 ![Tổng quan EC2 instance](/fcj-workshop-template/images/5.13_2-ec2-instance-overview.png)
 
-*Hình 5.13-2. Tổng quan EC2 project đang ở trạng thái Running.*
+*Hình 5.13-2. Tổng quan EC2 với trạng thái runtime và địa chỉ mạng.*
 
-## Bước 2: Kiểm tra EBS và network identity
+## Bước 2: Kiểm tra EBS mã hóa
 
-Mở tab **Storage** của instance để xác nhận root volume gp3 30 GiB được mã hóa và gắn tại `/dev/xvda`. Sau đó vào **EC2 → Network & Security → Elastic IPs** để xác nhận Elastic IP của project vẫn gắn với instance.
+Từ tab **Storage** của instance, xác nhận root device là `/dev/xvda`, loại volume là `gp3`, dung lượng 30 GiB và encryption đã bật. Root storage mã hóa bảo vệ disk runtime mà không làm thay đổi quy trình deploy.
 
 ![Tổng quan EBS volume](/fcj-workshop-template/images/5.13_3-ebs-volume.png)
 
-*Hình 5.13-3. EBS volume gp3 30 GiB của project.*
+*Hình 5.13-3. Root EBS volume của project và các thiết lập storage.*
 
-## Bước 3: Kiểm tra quản trị không dùng SSH
+## Bước 3: Kiểm tra network identity tĩnh
 
-Mở **Systems Manager → Fleet Manager → Managed nodes** và xác nhận `aem-exammaker-ec2` đang online. Dùng **Session Manager** thay vì mở inbound SSH; cách này giữ port 22 đóng và không cần private key dài hạn.
+Mở **EC2 → Network & Security → Elastic IPs** và xác nhận Elastic IP của project vẫn gắn với runtime. Địa chỉ ổn định giúp HTTPS endpoint không thay đổi khi restart instance trong lúc kiểm thử.
+
+Bằng chứng public subnet và route table ở phần 5.12 bổ sung cho bước này: EC2 nằm ở public subnet, còn RDS chỉ cho phép truy cập từ security group của EC2.
+
+## Bước 4: Kiểm tra quản trị không dùng SSH bằng SSM
+
+Mở **Systems Manager → Fleet Manager → Managed nodes** và xác nhận `aem-exammaker-ec2` đang online. Dùng **Session Manager** cho phiên quản trị thay vì mở inbound TCP port 22.
 
 ![SSM managed node](/fcj-workshop-template/images/5.13_4-ssm-managed-node.png)
 
-*Hình 5.13-4. Systems Manager hiển thị một managed node cho runtime.*
+*Hình 5.13-4. Systems Manager hiển thị node của project đã được quản lý và online.*
 
-## Bước 4: Kiểm tra instance profile least privilege
+## Bước 5: Kiểm tra instance profile
 
-Trong **IAM → Roles**, mở `aem-exammaker-ec2-role`. Xác nhận trust relationship là EC2 service và policy chỉ phục vụ runtime của project. Không đưa secret, credential hoặc ARN đầy đủ vào ảnh hay commit.
+Trong **IAM → Roles**, mở `aem-exammaker-ec2-role`. Trust relationship phải là EC2 service; các quyền gắn kèm chỉ phục vụ runtime như SQS, Bedrock, SSM, Cognito và quyền đọc Parameter Store/S3 artifact của project.
 
-Các ảnh EC2, EBS, Elastic IP, SSM và IAM còn lại đã được kiểm tra trong phiên xác minh AWS. Runbook là `docs/aws-o3-ec2-ssm.md`; trang này không công khai secret, credential hoặc ARN đầy đủ.
+Runbook nguồn là `docs/aws-o3-ec2-ssm.md`. Tiêu chí đạt cuối cùng là: instance khỏe, storage được mã hóa, Elastic IP ổn định, SSM online và không cần port 22.
 
 {{% notice tip %}}
-Kết quả quan trọng không chỉ là instance đang chạy: instance phải truy cập được qua SSM, dùng storage mã hóa, có Elastic IP ổn định và không cần mở SSH.
+Kết quả quan trọng không chỉ là instance đang chạy: instance phải truy cập được qua SSM, dùng storage mã hóa, có public identity ổn định và không cần credential SSH dài hạn.
 {{% /notice %}}

@@ -5,49 +5,62 @@ chapter: false
 pre: " <b> 5.13. </b> "
 ---
 
-This section records O3: the runtime EC2 instance, its encrypted root EBS volume, the static Elastic IP, SSM Session Manager connectivity, and the instance profile used for least-privilege AWS access.
+This section records O3: a small EC2 runtime, its encrypted EBS root volume, the project Elastic IP, SSM Session Manager access, and the least-privilege instance profile.
 
-The runtime is intentionally small for the cost-controlled demo. The following checks connect the compute instance, its storage, its network identity, and its administrative access into one auditable sequence.
+The evidence is organized from compute to storage, network identity, and administration. Together, these checks show that the runtime is reachable for the demo without opening SSH or keeping a long-lived private key.
+
+## Runtime evidence at a glance
+
+| Resource | Expected configuration | Verification |
+| --- | --- | --- |
+| EC2 | `aem-exammaker-ec2`, `t4g.small`, running | Instance state and health checks |
+| Root storage | Encrypted gp3, 30 GiB, `/dev/xvda` | Storage tab / EBS volume |
+| Network identity | Project Elastic IP in `ap-southeast-1` | Elastic IP inventory |
+| Administration | SSM managed node, no inbound SSH | Systems Manager Fleet Manager |
+| Permissions | EC2-trusted role with project-scoped access | IAM role and policies |
 
 ## Step 1: Verify the EC2 runtime
 
-- **EC2:** `aem-exammaker-ec2`, instance type `t4g.small`, running in the public subnet with health checks passed.
-- **Storage:** encrypted gp3 root EBS volume, 30 GiB, attached as `/dev/xvda`.
-- **Administration:** the node is managed and online in Systems Manager Fleet Manager, so SSH is unnecessary.
-- **IAM:** the instance role is trusted by EC2 and carries the project runtime/read policies for SQS, Bedrock, SSM, Cognito, and Parameter Store.
+Open **EC2 → Instances**, select `aem-exammaker-ec2`, and confirm the instance is running, the status checks have passed, and the instance type is `t4g.small`. The private address is used for communication inside the VPC while the public/Elastic IP provides the stable demo endpoint.
 
 ![Running EC2 instance](/fcj-workshop-template/images/5.13_1-ec2-instance.png)
 
-*Figure 5.13-1. Running project EC2 instance with public and private addresses.*
+*Figure 5.13-1. Project EC2 instance in a running state.*
 
-The instance is `aem-exammaker-ec2` in `ap-southeast-1`. The console shows the expected `t4g.small` shape, a running state, passed status checks, and the private address used inside the VPC.
+The instance overview should also show the expected public and private addresses, availability zone, and instance identity. These values are evidence of the deployed runtime; credentials and complete ARNs are intentionally excluded from the Workshop.
 
 ![EC2 instance overview](/fcj-workshop-template/images/5.13_2-ec2-instance-overview.png)
 
-*Figure 5.13-2. EC2 instance overview showing the project runtime in a running state.*
+*Figure 5.13-2. EC2 overview with runtime state and network addresses.*
 
-## Step 2: Verify EBS and the static network identity
+## Step 2: Verify encrypted EBS storage
 
-Open the instance **Storage** tab to confirm the encrypted 30 GiB gp3 root volume is attached as `/dev/xvda`. Then open **EC2 → Network & Security → Elastic IPs** and confirm the project Elastic IP remains associated with the instance. These checks prevent accidental loss of the root disk or a change of public address during the demo.
+From the instance **Storage** tab, confirm that the root device is `/dev/xvda`, the volume type is `gp3`, the size is 30 GiB, and encryption is enabled. Encrypted root storage protects the runtime disk without changing the application deployment flow.
 
 ![EBS volume overview](/fcj-workshop-template/images/5.13_3-ebs-volume.png)
 
-*Figure 5.13-3. The project gp3 EBS volume with 30 GiB capacity.*
+*Figure 5.13-3. The project root EBS volume and its storage settings.*
 
-## Step 3: Verify SSH-free administration
+## Step 3: Verify the static network identity
 
-Open **Systems Manager → Fleet Manager → Managed nodes** and confirm that `aem-exammaker-ec2` is online. Use **Session Manager** for administration instead of opening inbound SSH. This keeps port 22 closed and avoids long-lived private keys.
+Open **EC2 → Network & Security → Elastic IPs** and confirm that the project Elastic IP remains associated with the runtime. A stable address prevents the HTTPS endpoint from changing when the instance is restarted during testing.
+
+The public subnet and route-table evidence in section 5.12 complements this check: the EC2 host is public, while the RDS security group remains restricted to the EC2 security group.
+
+## Step 4: Verify SSH-free administration with SSM
+
+Open **Systems Manager → Fleet Manager → Managed nodes** and confirm that `aem-exammaker-ec2` is online. Use **Session Manager** for administrative sessions rather than opening inbound TCP port 22.
 
 ![SSM managed node overview](/fcj-workshop-template/images/5.13_4-ssm-managed-node.png)
 
-*Figure 5.13-4. Systems Manager reports one managed node for the runtime.*
+*Figure 5.13-4. Systems Manager reports the project node as managed and online.*
 
-## Step 4: Verify the least-privilege instance profile
+## Step 5: Verify the instance profile
 
-In **IAM → Roles**, open `aem-exammaker-ec2-role`. Confirm that its trust relationship is the EC2 service and that the attached policies are limited to the project runtime needs. Do not place secret values in screenshots or commit full ARNs to the Workshop.
+In **IAM → Roles**, open `aem-exammaker-ec2-role`. The trust relationship must be the EC2 service, and the attached permissions should be limited to the runtime needs: SQS, Bedrock, SSM, Cognito, and read access to the project Parameter Store/S3 artifacts.
 
-The remaining EC2, EBS, Elastic IP, SSM, and IAM screenshots were captured during the AWS verification pass. The runbook source is `docs/aws-o3-ec2-ssm.md`; this page intentionally avoids publishing secret values, credentials, or full ARNs.
+The runbook source is `docs/aws-o3-ec2-ssm.md`. The final acceptance check is: the instance is healthy, storage is encrypted, the Elastic IP is stable, SSM is online, and port 22 is not required.
 
 {{% notice tip %}}
-The important operational result is not only that the instance is running: it is reachable through SSM, uses encrypted storage, has a stable Elastic IP, and does not require an open SSH port.
+The important operational result is not only that the instance is running. It is reachable through SSM, uses encrypted storage, has a stable public identity, and operates without long-lived SSH credentials.
 {{% /notice %}}

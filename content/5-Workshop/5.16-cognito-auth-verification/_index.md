@@ -5,39 +5,54 @@ chapter: false
 pre: " <b> 5.16. </b> "
 ---
 
-This section documents O8. The deployed authentication foundation uses the `exammaker-dev-users` Cognito User Pool, the `exammaker-dev-spa` public app client, and role groups for `admin`, `head`, and `teacher`.
+This section documents O8: the Cognito foundation used by the browser application and the checks required for an end-to-end login. It covers the user pool, public SPA app client, RBAC groups, and the final callback URL verification.
 
-The verification is split into identity storage, the browser app client, and role-based authorization. This makes it clear which settings were observed in AWS and which end-to-end check still needs to be repeated after the final callback URL is confirmed.
+The evidence separates settings observed in AWS from the browser test. A configured pool and client are necessary, but they do not by themselves prove that the production domain can complete the callback flow.
+
+| Component | Expected result | Verification |
+| --- | --- | --- |
+| User pool | `exammaker-dev-users` in Singapore | Pool overview |
+| App client | Public `exammaker-dev-spa`, no secret | App client settings |
+| RBAC | `admin`, `head`, and `teacher` groups | Groups page |
+| Browser flow | HTTPS callback returns to the application | Live login test |
 
 ## Step 1: Verify the User Pool
 
-- **User Pool:** one Singapore-region pool with the project users and Essentials feature plan.
-- **App client:** public client with no client secret, token revocation enabled, 60-minute access/ID tokens, and a 7-day refresh token.
-- **RBAC groups:** three groups are present and ordered by precedence for application authorization.
-
-In **Amazon Cognito → User pools**, open `exammaker-dev-users` and confirm the Singapore region, user count, and feature plan. Then open **Groups** and verify `admin`, `head`, and `teacher` are present with the intended precedence.
+Open **Amazon Cognito → User pools**, select `exammaker-dev-users`, and confirm the Singapore region, user count, and feature plan. This pool is the identity store used by the application.
 
 ![Cognito user pool](/fcj-workshop-template/images/5.16_1-cognito-user-pool.png)
 
-*Figure 5.16-1. Cognito user pool inventory for the project.*
+*Figure 5.16-1. Cognito user-pool overview for the project.*
+
+## Step 2: Verify the role groups
+
+Open **User management → Groups** and confirm the three application roles: `admin`, `head`, and `teacher`. Check the precedence values used by the application when a user belongs to more than one group.
 
 ![Cognito groups](/fcj-workshop-template/images/5.16_3-cognito-groups.png)
 
-*Figure 5.16-2. Cognito role groups used for application authorization.*
+*Figure 5.16-2. Cognito groups used for application authorization.*
 
-## Step 2: Verify the public app client
+## Step 3: Verify the public app client
 
-Open the `exammaker-dev-spa` app client and confirm that it has no client secret, token revocation is enabled, and the access/ID and refresh-token lifetimes match the documented values. A public browser client must not contain an embedded secret.
+Open **Applications → App clients**, select `exammaker-dev-spa`, and confirm that it is a browser-safe public client with no client secret. Check token revocation and the documented access/ID-token and refresh-token lifetimes. A public client must never embed a secret in frontend code.
 
 ![Cognito app client](/fcj-workshop-template/images/5.16_2-cognito-app-client.png)
 
-*Figure 5.16-3. Public Cognito app client configuration.*
+*Figure 5.16-3. The project Cognito app-client inventory.*
 
-## Step 3: Complete the browser verification
-- **Verification note:** the checked client configuration still displayed the localhost callback URL. Before claiming production end-to-end login, confirm that the final HTTPS domain callback URL is registered and then repeat the browser login test.
+## Step 4: Complete the browser verification
 
-The implementation and verification notes are kept in `docs/runbooks/cognito.md` and the authentication documentation. This page records the observed state without overstating production readiness.
+Open the application at the final HTTPS domain, sign in with a test user, and verify that Cognito returns to the configured callback path. Then call a protected API endpoint and confirm that an unauthenticated request is rejected while an authenticated request is accepted according to the user's group.
+
+The checked client configuration displayed a localhost callback URL during the evidence pass. Therefore the production-login claim remains conditional until the final HTTPS callback URL is registered and the browser flow is run again. The implementation notes are kept in `docs/runbooks/cognito.md` and the authentication documentation.
+
+## Acceptance checklist
+
+1. The pool and public app client exist in the intended region.
+2. The three RBAC groups are present with the expected precedence.
+3. No client secret is exposed to the browser.
+4. The final HTTPS callback URL is registered and the live login/API test passes.
 
 {{% notice info %}}
-The AWS resource configuration is present, but the production login claim is conditional until the final HTTPS callback URL is registered and the browser flow is run again. Keep this distinction in the evidence report.
+The AWS resource configuration is present, but do not claim production end-to-end login until the final HTTPS callback URL is registered and the browser flow has been rerun successfully.
 {{% /notice %}}

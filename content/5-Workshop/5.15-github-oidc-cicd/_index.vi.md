@@ -5,40 +5,46 @@ chapter: false
 pre: " <b> 5.15. </b> "
 ---
 
-Phần này ghi lại O6 và O7. GitHub Actions xác thực với AWS qua OIDC; các deploy role backend/frontend được tách riêng và giới hạn quyền cho project.
+Phần này ghi lại O6 và O7. GitHub Actions xác thực với AWS qua OIDC; backend/frontend deploy role được tách riêng và giới hạn quyền cho project.
 
 Mục tiêu là loại bỏ AWS access key tĩnh khỏi CI/CD. Mỗi workflow nhận credential ngắn hạn qua GitHub OIDC và chỉ assume role cần thiết cho deployment đó.
 
+| Kiểm soát | Nội dung cần kiểm tra | Bằng chứng |
+| --- | --- | --- |
+| Federation | GitHub OIDC provider tồn tại | Ảnh IAM identity provider |
+| Least privilege | Backend/frontend role tách riêng và giới hạn theo repository | Ảnh IAM roles và trust policy |
+| Delivery | Workflow chạy thành công trên `main` | Lịch sử GitHub Actions |
+| Khôi phục | Frontend artifact trước đó vẫn còn | Workflow/runbook deploy |
+
 ## Bước 1: Kiểm tra nền tảng OIDC trust
 
-- **OIDC provider:** `token.actions.githubusercontent.com` được cấu hình là OpenID Connect identity provider.
-- **Deploy role:** `aem-github-backend-deploy-role` và `aem-github-frontend-deploy-role` tin cậy GitHub OIDC và giới hạn subject theo repository/nhánh `main`.
-- **Kết quả CI/CD:** lịch sử GitHub Actions có các run CI, deploy backend và deploy frontend thành công trên `main`.
-- **Rollback:** frontend workflow giữ artifact S3 trước đó để có thể khôi phục release mà không dùng AWS access key dài hạn.
-
-Mở **IAM → Identity providers** để xác nhận provider, sau đó vào **IAM → Roles** và lọc `aem-`. Hai deploy role GitHub phải hiển thị GitHub OIDC provider là trusted entity. Trust policy cần giới hạn repository và nhánh `main`.
+Mở **IAM → Identity providers** và xác nhận `token.actions.githubusercontent.com`. Sau đó vào **IAM → Roles**, lọc theo `aem-`. Hai deploy role backend/frontend phải hiển thị GitHub OIDC là trusted entity; trust condition phải giới hạn đúng repository và nhánh `main`.
 
 ![GitHub OIDC provider](/fcj-workshop-template/images/5.15_1-oidc-provider.png)
 
 *Hình 5.15-1. IAM identity providers hiển thị GitHub Actions OIDC provider.*
 
+## Bước 2: Kiểm tra deploy role
+
+Xác nhận hai role `aem-github-backend-deploy-role` và `aem-github-frontend-deploy-role`. Backend role chỉ cần quyền publish backend release và trigger luồng deploy đã ghi; frontend role cần quyền S3 delivery cùng các action deploy frontend.
+
 ![GitHub deployment roles](/fcj-workshop-template/images/5.15_2-iam-roles.png)
 
-*Hình 5.15-2. IAM Roles được lọc theo prefix project, gồm backend và frontend deploy role.*
+*Hình 5.15-2. IAM Roles được lọc theo prefix project, gồm hai deploy role.*
 
-![Bằng chứng repository và hạ tầng](/fcj-workshop-template/images/5.12_7-github-docs.png)
+## Bước 3: Kiểm tra workflow deployment
 
-*Hình 5.15-3. Bố cục repository và tài liệu hỗ trợ deploy role.*
-
-## Bước 2: Kiểm tra workflow deployment
-
-Mở tab **Actions** của repository và kiểm tra run mới nhất của `CI`, `Deploy backend` và `Deploy frontend`. Backend run thành công sẽ publish release tới EC2; frontend run thành công sẽ sync static artifact lên S3. Workflow giữ artifact trước đó để rollback.
-
-Tài liệu tham chiếu là `docs/aws-o6-github-oidc.md`, `docs/aws-o7-frontend-cicd.md` và `infra/deploy/`. Pipeline hiện tại không còn khẳng định có bước CloudFront invalidation vì CloudFront đã được bỏ khỏi kiến trúc hoạt động.
+Mở tab **Actions** của repository và kiểm tra các run mới nhất của CI, deploy backend và deploy frontend. Backend run thành công sẽ publish release tới EC2; frontend run thành công sẽ sync static build lên S3. Khi run lỗi, xem workflow log thay vì chỉ dựa vào dòng tổng quan màu xanh.
 
 ![Lịch sử GitHub Actions](/fcj-workshop-template/images/5.15_3-actions-runs.png)
 
-*Hình 5.15-4. Lịch sử workflow GitHub Actions dùng để xác minh CI/CD.*
+*Hình 5.15-3. Lịch sử workflow GitHub Actions dùng để xác minh CI/CD.*
+
+## Bước 4: Kiểm tra khả năng rollback
+
+Xác nhận frontend workflow giữ lại artifact release trước đó thay vì xóa toàn bộ object cũ. Khi cần, có thể khôi phục object cuối cùng hoạt động ổn định trước khi thử deployment mới.
+
+Tài liệu tham chiếu là `docs/aws-o6-github-oidc.md`, `docs/aws-o7-frontend-cicd.md` và `infra/deploy/`. Pipeline hiện tại không khẳng định có CloudFront invalidation vì CloudFront đã được bỏ khỏi kiến trúc hoạt động.
 
 {{% notice tip %}}
 Bằng chứng bao gồm cả identity và delivery: OIDC loại bỏ key dài hạn, trust policy giới hạn người được assume role, còn Actions history chứng minh workflow đã chạy xong.
