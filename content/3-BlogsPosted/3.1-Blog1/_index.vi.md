@@ -1,87 +1,96 @@
 ---
-title: "Blog 1"
+title: "Giới thiệu AWS Continuum cho Code Vulnerabilities"
 date: 2026-11-29
 weight: 1
 chapter: false
 pre: " <b> 3.1. </b> "
 ---
 
-# AWS CONTINUUM CHO LỖ HỔNG MÃ NGUỒN
+# GIỚI THIỆU AWS CONTINUUM CHO CODE VULNERABILITIES
 
-AWS Continuum for code vulnerabilities là dịch vụ hỗ trợ phát hiện, xác thực, ưu tiên và đề xuất cách khắc phục các lỗ hổng mã nguồn. Continuum không chỉ đưa ra danh sách cảnh báo mà còn kết hợp mã nguồn với ngữ cảnh môi trường AWS để đánh giá lỗ hổng nào thực sự có thể khai thác và có ảnh hưởng lớn đến hệ thống.
+**Nguồn đăng ban đầu:** [AWS News Blog](https://aws.amazon.com/blogs/) — 22/10/2026
+**Tác giả:** Esra Kayabali, Principal Solutions Architect tại AWS
+**Bài đăng cộng đồng:** [AWS Study Group - First Cloud Journey](https://www.facebook.com/groups/awsstudygroupfcj)
 
-## Vì sao cần AWS Continuum?
+## 1. Bối cảnh và điểm nghẽn DevSecOps
 
-Trong một dự án thực tế, các công cụ quét bảo mật có thể tạo ra rất nhiều findings. Nếu chỉ xử lý theo mức độ nghiêm trọng của scanner, đội ngũ dễ tốn thời gian cho cảnh báo ít ảnh hưởng trong khi bỏ sót rủi ro nằm gần dữ liệu hoặc dịch vụ quan trọng. Continuum bổ sung ngữ cảnh về tài nguyên, danh tính, kết nối mạng và đường đi tấn công để giúp nhóm tập trung vào vấn đề có giá trị nhất.
+Trong quá trình phát triển cloud-native hiện đại, các công cụ lập trình có hỗ trợ AI đã tăng tốc độ phát triển đáng kể. Tuy nhiên, tốc độ này cũng làm số lượng lỗ hổng bảo mật được báo cáo tăng nhanh.
 
-## Quy trình hoạt động
+Các công cụ SAST và SCA truyền thống có thể tạo ra rất nhiều finding thô. Scanner thông thường phân tích source code tách rời mà không hiểu topology của hạ tầng cloud. Vì vậy, một finding Critical trong tiện ích nội bộ có thể bị đánh giá giống một lỗi Medium nằm trên public checkout API ngay trước database thanh toán.
 
-1. Kết nối mã nguồn từ GitHub, GitLab hoặc Amazon S3.
-2. Tạo environment để xác định phạm vi mã nguồn và ngữ cảnh cần phân tích.
-3. Quét mã nguồn và thu thập các finding có khả năng là lỗ hổng.
-4. Phân tích code path, cấu hình và môi trường để xác định mức độ khai thác thực tế.
-5. Tạo issue có bằng chứng, mức độ ảnh hưởng, blast radius và hướng khắc phục.
-6. Sinh patch hoặc pull request để đội ngũ kiểm tra, chạy test và phê duyệt trước khi merge.
+Đội bảo mật có thể mất nhiều ngày phối hợp với đội application và infrastructure chỉ để trả lời câu hỏi: lỗ hổng này có thật sự reachable và exploitable trong môi trường production hay không? Việc tạo và phát hành patch cũng dễ bị đình trệ nếu đội ngũ thiếu business context để đánh giá blast radius.
 
-## Các thành phần chính
+Ngày 22/10/2026, AWS công bố general availability của **AWS Continuum for code vulnerabilities**—dịch vụ bảo mật tự động dùng frontier AI để xác thực lỗ hổng có thể khai thác và tạo remediation dưới dạng pull request cần con người review.
 
-### Code integrations
+## 2. Đột phá kiến trúc: AWS Continuum hoạt động như thế nào
 
-Code integration là kết nối giữa Continuum và nguồn mã. Mã nguồn có thể được kết nối từ GitHub hoặc Amazon S3. Việc tách integration khỏi environment giúp một nguồn mã được quản lý và tái sử dụng trong phạm vi phân tích phù hợp.
+Khác với scanner chỉ phát cảnh báo, AWS Continuum tạo một vòng đời khép kín kết nối source code trong repository với topology hạ tầng AWS thực tế.
 
-### Environments
+![Kiến trúc AWS Continuum](/fcj-workshop-template/images/blogs/blog1-01.jpg)
 
-Environment gom mã nguồn, cấu hình quét và ngữ cảnh của một ứng dụng. Mỗi environment có trạng thái theo dõi, tần suất scan và danh sách issues/findings riêng. Đây là nơi nhóm xem tiến trình từ lúc quét đến khi lỗ hổng được xử lý.
+*Hình 1. AWS Continuum kết nối repository, ngữ cảnh AWS, sandbox xác thực, AI remediation và pull request được con người review.*
 
-### AWS collector
+Mô hình hoạt động của Continuum dựa trên bốn trụ cột:
 
-AWS collector thu thập ngữ cảnh từ tài khoản AWS, chẳng hạn tài nguyên, cấu hình mạng và mối quan hệ giữa các identity. Nhờ đó Continuum có thể đánh giá một đường dẫn lỗ hổng có thật sự tiếp cận được tài nguyên nhạy cảm hay không.
+- **Bidirectional Context Graph:** liên kết source code với tín hiệu AWS thực tế thông qua Continuum Collector, gồm AWS Config, VPC routing, security group và IAM policy.
+- **Isolated Exploit Validation:** dùng managed sandbox cô lập để chạy proof-of-concept exploit có thể tái lập và ghi nhận cấp độ xác thực rõ ràng.
+- **Automated Remediation Pull Requests:** tạo bản sửa có độ chính xác cao và mở pull request kèm giải thích rủi ro, bằng chứng kiểm thử.
+- **Human-in-the-Loop Governance:** không tự ý thay đổi source code production hoặc hạ tầng; mọi remediation đều cần engineer và technical lead review.
 
-## Phân biệt findings và issues
+## 3. Hands-On Tour: AWS Console và GitHub Integration
 
-Finding là kết quả ban đầu do scanner phát hiện. Sau khi Continuum kiểm tra khả năng khai thác và tác động trong môi trường, finding phù hợp có thể được nâng thành issue. Issue chứa nhiều thông tin hơn như severity, evidence, exploitability, impact và remediation.
+Trong AWS Management Console, dashboard Continuum Overview cung cấp khả năng quan sát tập trung đối với repository, environment runtime và tình trạng collector.
 
-Việc phân biệt hai khái niệm này giúp nhóm không xem mọi cảnh báo là một sự cố nghiêm trọng. Nhóm có thể ưu tiên những issue đã được xác nhận và có attack path rõ ràng.
+![AWS Continuum overview](/fcj-workshop-template/images/blogs/blog1-02.jpg)
 
-## Proof và risk assessment
+*Hình 2. Continuum overview hiển thị code integration, environment, AWS collector và hoạt động của environment.*
 
-Trong phần chi tiết issue, Continuum hiển thị proof và risk assessment. Proof cho biết hệ thống dựa vào phân tích mã nguồn hoặc quá trình xác thực nào để đưa ra kết luận. Risk assessment trình bày exploitability, likelihood, impact, validation status và phạm vi ảnh hưởng.
+Luồng chính gồm:
 
-## Remediation qua pull request
+1. Kết nối source code từ GitHub, GitLab hoặc Amazon S3.
+2. Tạo environment để xác định phạm vi code và AWS context tùy chọn.
+3. Quét source và thu thập finding ban đầu.
+4. Phân tích code path, cấu hình, identity và network reachability.
+5. Xác thực exploit có thể xảy ra trong sandbox cô lập.
+6. Tạo remediation pull request để con người review và phê duyệt merge.
 
-Khi tìm được hướng sửa, Continuum có thể tạo patch và mở pull request trong repository được kết nối. Pull request có thể bao gồm thay đổi dependency, chỉnh sửa code hoặc thay đổi cấu hình. Tuy nhiên, patch được tạo không đồng nghĩa lỗ hổng đã được xử lý hoàn toàn.
+## 4. Findings, Risk Assessment và bằng chứng Remediation
 
-Đội ngũ vẫn cần xem diff, kiểm tra test, đánh giá tác động và merge theo quy trình của dự án. Cách làm này giữ quyết định cuối cùng ở con người nhưng giảm đáng kể thời gian từ phát hiện đến khắc phục.
+**Finding** là kết quả ban đầu do scanner tạo ra. Sau khi Continuum đánh giá exploitability và impact trong environment, finding phù hợp có thể trở thành **issue**. Issue bổ sung evidence, severity, reachability, validation status, impact và blast radius.
 
-## Kết luận
+![Continuum environment issues](/fcj-workshop-template/images/blogs/blog1-03a.jpg)
 
-AWS Continuum giúp chuyển quy trình bảo mật từ việc xử lý thủ công một danh sách cảnh báo sang một vòng lặp có ngữ cảnh: discover, prioritize, validate và remediate. Điều quan trọng em rút ra là bảo mật không nên tách rời khỏi kiến trúc và vận hành. Một lỗ hổng chỉ có thể được đánh giá đúng khi đặt trong mối quan hệ với code, identity, network và tài nguyên mà ứng dụng đang sử dụng.
+*Hình 3. Environment overview và các issue được Continuum ghi nhận.*
 
-## Hình ảnh minh họa
+Danh sách issue sắp xếp kết quả theo operational severity và mức độ sẵn sàng remediation. Reviewer có thể phân biệt kết quả chỉ được chứng minh bằng static analysis với kết quả đã exploit-verified, thay vì chỉ dựa trên một điểm số scanner.
 
-<figure style="text-align: center;">
-<img src="/fcj-workshop-template/images/blogs/blog1-01.jpg" alt="AWS Continuum Code vulnerabilities overview" style="width: 100%; max-width: 1100px; height: auto;">
-<figcaption>Hình 1: Trang tổng quan Code vulnerabilities của AWS Continuum.</figcaption>
-</figure>
+![Continuum findings list](/fcj-workshop-template/images/blogs/blog1-04.jpg)
 
-<figure style="text-align: center;">
-<img src="/fcj-workshop-template/images/blogs/blog1-02.jpg" alt="AWS Continuum environment overview" style="width: 100%; max-width: 1100px; height: auto;">
-<figcaption>Hình 2: Environment và trạng thái theo dõi.</figcaption>
-</figure>
+*Hình 4. Findings và trạng thái xác thực trong environment.*
 
-<figure style="text-align: center;">
-<img src="/fcj-workshop-template/images/blogs/blog1-03a.jpg" alt="AWS Continuum issue details part 1" style="width: 100%; max-width: 1100px; height: auto; display: block;">
-<img src="/fcj-workshop-template/images/blogs/blog1-03b.jpg" alt="AWS Continuum issue details part 2" style="width: 100%; max-width: 1100px; height: auto; display: block;">
-<img src="/fcj-workshop-template/images/blogs/blog1-03c.jpg" alt="AWS Continuum issue details part 3" style="width: 100%; max-width: 1100px; height: auto; display: block;">
-<figcaption>Hình 3: Chi tiết issue, bằng chứng phân tích và remediation; ba ảnh liên tiếp thuộc cùng một hình chụp.</figcaption>
-</figure>
+Mỗi issue có risk assessment gồm exploitability, likelihood, impact, reachability, validation status và blast radius. Phần proof cho biết kết luận dựa trên source analysis hay validation run.
 
-<figure style="text-align: center;">
-<img src="/fcj-workshop-template/images/blogs/blog1-04.jpg" alt="AWS Continuum findings list" style="width: 100%; max-width: 1100px; height: auto;">
-<figcaption>Hình 4: Danh sách findings được Continuum ghi nhận.</figcaption>
-</figure>
+![Continuum issue details](/fcj-workshop-template/images/blogs/blog1-03b.jpg)
 
-## Link tham khảo
+![Continuum proof and remediation](/fcj-workshop-template/images/blogs/blog1-03c.jpg)
 
-- [AWS Continuum for code vulnerabilities](https://docs.aws.amazon.com/continuum/latest/userguide/code-vulnerabilities.html)
-- [Getting started with code vulnerabilities](https://docs.aws.amazon.com/continuum/latest/userguide/cv-getting-started.html)
+*Hình 5. Chi tiết issue, source proof, risk assessment, remediation status và patch information.*
+
+Khi xác định được hướng sửa phù hợp, Continuum có thể tạo patch và mở pull request. Patch đã được tạo không đồng nghĩa lỗ hổng đã được xử lý hoàn toàn: engineer vẫn cần xem diff, chạy test, đánh giá tác động và merge theo quy trình review của dự án.
+
+## 5. Key Takeaways cho Cloud Engineers và DevSecOps
+
+AWS Continuum for code vulnerabilities cho thấy một hướng tiếp cận mới trong cloud security:
+
+1. **Từ passive detection đến autonomous remediation:** patch đã được xác thực có thể được gửi dưới dạng pull request thay vì nằm trong backlog không được ưu tiên.
+2. **Giảm DevSecOps friction:** đội bảo mật có bằng chứng exploitability rõ ràng, còn developer giảm thời gian triage thủ công.
+3. **Ứng dụng frontier AI có kiểm soát:** AI có thể tự động hóa tác vụ security phức tạp nhưng vẫn giữ ranh giới phê duyệt của con người.
+
+Bài học chính là finding bảo mật cần được đánh giá cùng source code, identity, khả năng truy cập mạng và tài nguyên AWS mà ứng dụng sử dụng. Context giúp biến một backlog cảnh báo lớn thành danh sách remediation có thể hành động.
+
+## References và Community Post
+
+- **Bằng chứng đăng cộng đồng:** [AWS Study Group - First Cloud Journey](https://www.facebook.com/groups/awsstudygroupfcj)
+- **Nguồn gốc:** [AWS News Blog](https://aws.amazon.com/blogs/) — AWS Continuum for Code Vulnerabilities
+- [Tài liệu AWS Continuum for code vulnerabilities](https://docs.aws.amazon.com/continuum/latest/userguide/code-vulnerabilities.html)
+- [Hướng dẫn bắt đầu với code vulnerabilities](https://docs.aws.amazon.com/continuum/latest/userguide/cv-getting-started.html)

@@ -1,89 +1,96 @@
 ---
-title: "Blog 1"
+title: "Introducing AWS Continuum for Code Vulnerabilities"
 date: 2026-11-29
 weight: 1
 chapter: false
 pre: " <b> 3.1. </b> "
 ---
 
-# AWS CONTINUUM FOR CODE VULNERABILITIES
+# INTRODUCING AWS CONTINUUM FOR CODE VULNERABILITIES
 
-AWS Continuum for code vulnerabilities helps discover, validate, prioritize, and recommend remediation for vulnerabilities in source code. Its key value is that it combines source code with AWS environment context to evaluate which findings are actually exploitable and which ones create the greatest business impact.
+**Original publication source:** [AWS News Blog](https://aws.amazon.com/blogs/) — October 22, 2026
+**Author:** Esra Kayabali, Principal Solutions Architect at AWS
+**Community post:** [AWS Study Group - First Cloud Journey](https://www.facebook.com/groups/awsstudygroupfcj)
 
-## Why AWS Continuum is useful
+## 1. Background & The DevSecOps Triage Bottleneck
 
-Real projects can produce a large number of security findings. If a team handles every alert only according to scanner severity, it may spend time on low-impact issues while missing a vulnerability close to sensitive data or a critical service. Continuum adds context about resources, identities, network paths, and attack paths so teams can focus on the risks that matter most.
+In modern cloud-native development, AI-assisted coding tools have dramatically accelerated development velocity. However, this velocity also causes the volume of reported security vulnerabilities to scale quickly.
 
-## The workflow
+Traditional static application security testing (SAST) and software composition analysis (SCA) tools can generate large numbers of raw findings. Conventional scanners inspect source code in isolation without understanding cloud infrastructure topology. As a result, a critical finding on an internal offline utility may receive the same priority as a medium flaw exposed on a public checkout API in front of a payments database.
 
-1. Connect a code source from GitHub, GitLab, or Amazon S3.
-2. Create an environment that defines the code scope and analysis context.
+Security teams can spend days coordinating across application and infrastructure engineers just to answer a basic question: is this vulnerability actually reachable and exploitable in the live environment? Crafting and shipping a safe patch can also stall when the team lacks the business context needed to evaluate the blast radius.
+
+On October 22, 2026, AWS announced the general availability of **AWS Continuum for code vulnerabilities**—an autonomous security service powered by frontier AI models that validates exploitable flaws and delivers remediations as reviewed pull requests.
+
+## 2. Architectural Breakthrough: How AWS Continuum Operates
+
+Unlike traditional alerting scanners, AWS Continuum establishes a closed-loop lifecycle that connects repository source code with live AWS infrastructure topology.
+
+![AWS Continuum architecture](/fcj-workshop-template/images/blogs/blog1-01.jpg)
+
+*Figure 1. AWS Continuum connects repository code, AWS account context, isolated validation, AI remediation, and human-reviewed pull requests.*
+
+Continuum's operational model is built on four core pillars:
+
+- **Bidirectional Context Graph:** correlates repository source code with live AWS signals through the Continuum Collector, including AWS Config, VPC routing, security groups, and IAM policies.
+- **Isolated Exploit Validation:** uses isolated managed sandboxes to execute reproducible proof-of-concept exploits for plausible vulnerabilities and records explicit validation tiers.
+- **Automated Remediation Pull Requests:** synthesizes a high-fidelity fix and opens a pull request with risk explanations and test evidence.
+- **Human-in-the-Loop Governance:** does not autonomously mutate production source code or infrastructure; every remediation remains subject to engineer and technical-lead review.
+
+## 3. Hands-On Tour: AWS Console & GitHub Integration
+
+Within the AWS Management Console, the Continuum Overview dashboard provides centralized visibility across connected repositories, runtime environments, and collector health.
+
+![AWS Continuum overview](/fcj-workshop-template/images/blogs/blog1-02.jpg)
+
+*Figure 2. Continuum overview showing code integrations, environments, AWS collector status, and environment activity.*
+
+The main workflow is:
+
+1. Connect source code from GitHub, GitLab, or Amazon S3.
+2. Create an environment that defines the code scope and optional AWS context.
 3. Scan the source and collect candidate findings.
-4. Analyze the code path, configuration, and environment to validate exploitability.
-5. Create an issue with evidence, impact, blast radius, and remediation guidance.
-6. Generate a patch or pull request for the team to review, test, and approve before merging.
+4. Analyze code paths, configuration, identities, and network reachability.
+5. Validate plausible exploits in an isolated sandbox.
+6. Deliver a remediation pull request for human review and merge approval.
 
-## Main components
+## 4. Findings, Risk Assessment & Remediation Evidence
 
-### Code integrations
+An initial **finding** is the scanner result. After Continuum evaluates exploitability and impact in the target environment, an eligible finding can become an **issue**. The issue view adds evidence, severity, reachability, validation status, impact, and blast-radius information.
 
-A code integration connects Continuum to a source repository or bucket. The screenshots show GitHub and Amazon S3 as possible sources. Separating an integration from an environment makes it possible to manage a source once and reuse it in an appropriate analysis scope.
+![Continuum environment issues](/fcj-workshop-template/images/blogs/blog1-03a.jpg)
 
-### Environments
+*Figure 3. Environment overview and issues reported by Continuum.*
 
-An environment groups source code, scan configuration, and application context. It has its own monitoring status, scan frequency, and findings or issues. This is where the team follows the process from an initial scan through remediation.
+The issue list organizes results by operational severity and remediation readiness. A reviewer can distinguish a static-proven result from an exploit-verified result instead of relying only on a scanner score.
 
-### AWS collector
+![Continuum findings list](/fcj-workshop-template/images/blogs/blog1-04.jpg)
 
-The AWS collector gathers context from the AWS account, such as resources, network configuration, and identity relationships. This lets Continuum assess whether a vulnerable path can actually reach a sensitive resource.
+*Figure 4. Findings and their validation status in the environment.*
 
-## Findings versus issues
+Each issue includes a risk assessment covering exploitability, likelihood, impact, reachability, validation status, and blast radius. It also provides proof from source analysis or a validation run.
 
-A finding is an initial result produced by a scanner. After Continuum evaluates exploitability and impact in the target environment, an eligible finding can become an issue. An issue contains richer information such as severity, evidence, exploitability, impact, and remediation.
+![Continuum issue details](/fcj-workshop-template/images/blogs/blog1-03b.jpg)
 
-This distinction prevents the team from treating every alert as an equally serious incident. Engineers can prioritize issues that have been validated and have a clear attack path.
+![Continuum proof and remediation](/fcj-workshop-template/images/blogs/blog1-03c.jpg)
 
-## Proof and risk assessment
+*Figure 5. Issue details, source proof, risk assessment, remediation status, and patch information.*
 
-The issue details view includes proof and risk assessment. Proof explains whether the conclusion is supported by source analysis or a validation run. Risk assessment shows exploitability, likelihood, impact, validation status, and blast radius.
+When a suitable fix is identified, Continuum can generate a patch and open a pull request. A delivered patch is not automatically considered a complete fix: engineers must inspect the diff, run tests, assess impact, and merge through the project's normal review process.
 
-This is more useful than a single score because reviewers can understand why the issue received its rating and which part of the system needs to change.
+## 5. Key Takeaways for Cloud Engineers & DevSecOps Teams
 
-## Remediation through pull requests
+The release of AWS Continuum for code vulnerabilities represents a transition in cloud security:
 
-When Continuum identifies a suitable fix, it can generate a patch and open a pull request in the connected repository. The change may update a dependency, modify application code, or adjust configuration. A generated patch does not automatically mean that the vulnerability is fixed.
+1. **From passive detection to autonomous remediation:** validated patches can be delivered as pull requests instead of remaining as unprioritized tickets.
+2. **Eliminating DevSecOps friction:** security teams receive verifiable exploitability evidence while developers save time on manual triage.
+3. **Controlled frontier AI adoption:** agentic automation can handle complex security tasks while maintaining strict human approval boundaries.
 
-The team should still review the diff, run tests, assess the impact, and merge according to the project workflow. This preserves human approval while reducing the time from discovery to remediation.
+The central lesson is that security findings should be evaluated together with source code, identity, network reachability, and the AWS resources used by the application. Context turns a large alert backlog into an actionable remediation queue.
 
-## Conclusion
+## References & Community Post
 
-AWS Continuum turns security work into a contextual loop: discover, prioritize, validate, and remediate. The main lesson for me is that security should not be separated from architecture and operations. A vulnerability can only be assessed properly when it is considered together with the code, identities, network, and AWS resources used by the application.
-
-## Illustrations
-
-<figure style="text-align: center;">
-<img src="/fcj-workshop-template/images/blogs/blog1-01.jpg" alt="AWS Continuum Code vulnerabilities overview" style="width: 100%; max-width: 1100px; height: auto;">
-<figcaption>Figure 1: AWS Continuum Code vulnerabilities overview.</figcaption>
-</figure>
-
-<figure style="text-align: center;">
-<img src="/fcj-workshop-template/images/blogs/blog1-02.jpg" alt="AWS Continuum environment overview" style="width: 100%; max-width: 1100px; height: auto;">
-<figcaption>Figure 2: Environment monitoring and status.</figcaption>
-</figure>
-
-<figure style="text-align: center;">
-<img src="/fcj-workshop-template/images/blogs/blog1-03a.jpg" alt="AWS Continuum issue details part 1" style="width: 100%; max-width: 1100px; height: auto; display: block;">
-<img src="/fcj-workshop-template/images/blogs/blog1-03b.jpg" alt="AWS Continuum issue details part 2" style="width: 100%; max-width: 1100px; height: auto; display: block;">
-<img src="/fcj-workshop-template/images/blogs/blog1-03c.jpg" alt="AWS Continuum issue details part 3" style="width: 100%; max-width: 1100px; height: auto; display: block;">
-<figcaption>Figure 3: Issue details, analysis evidence, and remediation shown as one continuous capture.</figcaption>
-</figure>
-
-<figure style="text-align: center;">
-<img src="/fcj-workshop-template/images/blogs/blog1-04.jpg" alt="AWS Continuum findings list" style="width: 100%; max-width: 1100px; height: auto;">
-<figcaption>Figure 4: Findings reported by Continuum.</figcaption>
-</figure>
-
-## References
-
-- [AWS Continuum for code vulnerabilities](https://docs.aws.amazon.com/continuum/latest/userguide/code-vulnerabilities.html)
+- **Community Post Proof:** [AWS Study Group - First Cloud Journey](https://www.facebook.com/groups/awsstudygroupfcj)
+- **Original Source:** [AWS News Blog](https://aws.amazon.com/blogs/) — AWS Continuum for Code Vulnerabilities
+- [AWS Continuum for code vulnerabilities documentation](https://docs.aws.amazon.com/continuum/latest/userguide/code-vulnerabilities.html)
 - [Getting started with code vulnerabilities](https://docs.aws.amazon.com/continuum/latest/userguide/cv-getting-started.html)
