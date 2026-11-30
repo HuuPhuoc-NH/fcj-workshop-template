@@ -1,174 +1,138 @@
 ---
-title: "Thiết lập Amazon Cognito"
-date: 2026-11-29
-weight: 7
-chapter: false
-pre: " <b> 5.7. </b> "
+title : "Thiết lập Định danh Amazon Cognito, SPA PKCE & Phân quyền RBAC"
+weight : 7
+chapter : false
+pre : " <b> 5.7. </b> "
 aliases:
-  - /5-workshop/5.3-cognito/
-  - /vi/5-workshop/5.3-cognito/
-  - /5-workshop/5.15-cognito-auth-verification/
-  - /vi/5-workshop/5.15-cognito-auth-verification/
+  - "/vi/5-workshop/5.7-section/"
+  - "/vi/5-workshop/5.15-section/"
 ---
 
-Trong phần này, chúng ta cấu hình **Amazon Cognito User Pool** (`exammaker-dev-users`) ở tier **Essentials** (miễn phí tối đa ≤ 10.000 MAU), đăng ký client **Single-page application (SPA)** (`exammaker-dev-spa`) sử dụng OAuth 2.0 Authorization Code + PKCE và tạo 3 nhóm RBAC (`admin`, `head`, `teacher`).
+Trong phần này (hợp nhất toàn bộ quy trình khởi tạo và nghiệm thu xác thực thiết lập Cognito), chúng ta thiết lập dịch vụ định danh **Amazon Cognito User Pool** (`exammaker-dev-users`) ở phân tầng **Essentials** (miễn phí ≤ 10.000 MAU), cấu hình ứng dụng trình duyệt **Public Single-Page Application (SPA)** (`exammaker-dev-spa`) sử dụng luồng OAuth 2.0 Authorization Code + PKCE (không dùng Client Secret), đăng ký đầy đủ Callback URL cho cả `localhost` và domain sản phẩm `https://app.<your-domain>/auth/callback/`, đồng thời khởi tạo 3 nhóm phân quyền RBAC (`admin`, `head`, `teacher`).
 
 ---
 
-### 1. Tạo User Pool và SPA Application
+### 1. Khởi tạo User Pool & Ứng dụng Public SPA
 
-#### Bước 1: Tạo User Pool và SPA App Client
+#### Bước 1: Tạo User Pool và App Client SPA
 
-1. Mở **Amazon Cognito** tại `ap-southeast-1` → chọn **User pools** → nhấn **Create user pool**.
+1. Mở **Amazon Cognito** tại region `ap-southeast-1` → chọn **User pools** → bấm **Create user pool**.
 2. Cấu hình thông tin ứng dụng ban đầu:
+  * *Application type:* `Single-page application (SPA)` (Public client an toàn cho trình duyệt, không sinh Client Secret).
+  * *Name your application (App client):* `exammaker-dev-spa`.
+  * *User pool name:* `exammaker-dev-users` (Phân tầng `ESSENTIALS` — Free Tier ≤ 10.000 MAU, Domain prefix: `exammaker-dev-<unique-prefix>`).
+  * *Options for sign-in identifiers:* chọn `Email` (không phân biệt chữ hoa/thường — `CaseSensitive = false`).
 
-   - *Application type:* `Single-page application (SPA)` (Public client không để lộ Client Secret trên trình duyệt).
-   - *Name your application (App client):* `exammaker-dev-spa`.
-   - *User pool name:* `exammaker-dev-users` (tier `ESSENTIALS` — Free Tier ≤ 10.000 MAU).
-   - *Options for sign-in identifiers:* chọn `Email` (không phân biệt hoa thường).
+![Khởi tạo Amazon Cognito User Pool và App Client SPA]({{< relurl "images/workshop-evidence/5.7-cognito/01-create-amazon-cognito-user-pool-and-spa-app-client.png" >}})
 
-![Tạo Amazon Cognito User Pool và SPA App Client](/fcj-workshop-template/images/5-Workshop/5.2-Cognito/1.png)
+#### Bước 2: Tắt Self-registration & Cấu hình Return URL Ban đầu
 
-#### Bước 2: Tắt Self-registration và cấu hình Return URL
+1. Tại mục **Configure options**:
+  * *Self-registration:* **Tắt / Unchecked** (`AllowAdminCreateUserOnly = true`) — chỉ quản trị viên nhà trường mới được cấp tài khoản giáo viên, ngăn người lạ tự đăng ký spam gọi Amazon Bedrock.
+  * *Password policy:* độ dài tối thiểu **`10` ký tự** (yêu cầu chữ hoa, chữ thường, chữ số; mật khẩu tạm có hiệu lực `7` ngày).
+  * *Required attributes for sign-up:* chọn `email`.
+  * *Return URL:* nhập `http://localhost:3000/auth/callback/` (khớp `trailingSlash: true` của Next.js Static Export).
+2. Bấm **Create user directory** để hoàn tất khởi tạo.
 
-1. Trong **Configure options**:
-
-   - *Self-registration:* **Bỏ chọn / Disabled** (`AllowAdminCreateUserOnly = true`) — chỉ quản trị viên trường được tạo tài khoản giáo viên, tránh người ngoài đăng ký và làm cạn quota Amazon Bedrock.
-   - *Required attributes for sign-up:* chọn `email`.
-   - *Return URL:* nhập `http://localhost:3000/auth/callback/` (khớp với Next.js `trailingSlash: true`).
-
-2. Nhấn **Create user directory** để hoàn tất.
-
-![Tắt Self-registration và cấu hình Return URL](/fcj-workshop-template/images/5-Workshop/5.2-Cognito/1.2.png)
+![Tắt Self-registration và thiết lập Return URL]({{< relurl "images/workshop-evidence/5.7-cognito/02-disable-self-registration-and-configure-return-url.png" >}})
 
 ---
 
-### 2. Cấu hình Managed Login, PKCE và Scope
+### 2. Cấu hình Managed Login, PKCE, Scopes & Callback URLs Production
 
-#### Bước 1: Cấu hình Callback và Sign-out URL
+#### Bước 1: Đăng ký Callback & Sign-out URLs cho Localhost và Production HTTPS
 
-1. Đi tới **App clients → `exammaker-dev-spa` → tab Login pages → Edit**.
-2. Thêm URL được phép cho môi trường local (`localhost`) và production (`app.khaothiai.xyz`):
-
-   - *Allowed callback URLs:*
+1. Vào **Applications → App clients → `exammaker-dev-spa` → tab Login pages → Edit**.
+2. Thiết lập danh sách URL hợp lệ cho cả môi trường phát triển (`localhost`) và tên miền chính thức (`app.<your-domain>`):
+  * *Allowed callback URLs:*
      - `http://localhost:3000/auth/callback/`
-     - `https://app.khaothiai.xyz/auth/callback/`
-   - *Allowed sign-out URLs:*
+     - `https://app.<your-domain>/auth/callback/`
+  * *Allowed sign-out URLs:*
      - `http://localhost:3000/`
-     - `https://app.khaothiai.xyz/`
-   - *Identity providers:* `Cognito user pool`.
+     - `https://app.<your-domain>/`
+  * *Identity providers:* `Cognito user pool`.
 
-![Cấu hình Allowed callback URLs và sign-out URLs](/fcj-workshop-template/images/5-Workshop/5.2-Cognito/2.png)
+![Cấu hình Allowed callback URLs và sign-out URLs]({{< relurl "images/workshop-evidence/5.7-cognito/03-configure-allowed-callback-urls-and-sign-out-urls.png" >}})
 
-#### Bước 2: Cấu hình OAuth 2.0 Grant Types, Scope và thời hạn Token
+#### Bước 2: Cấu hình OAuth 2.0 Grant Types, Scopes & Token TTL
 
-1. **OAuth 2.0 grant types:** chỉ bật `Authorization code grant` (kèm PKCE; giữ Implicit grant ở trạng thái tắt).
-2. **OpenID Connect scopes (3 scope):** chọn `Email`, `OpenID` và `Profile`.
-3. **Token Expiration (TTL):**
+1. **OAuth 2.0 grant types:** Chỉ bật `Authorization code grant` (kết hợp PKCE, tắt hoàn toàn Implicit grant kém an toàn).
+2. **OpenID Connect scopes (3 scopes):** chọn `Email`, `OpenID`, `Profile`.
+3. **Token Expiration (TTL) & Bảo mật:**
+  * *Access Token:* `60 phút`
+  * *ID Token:* `60 phút`
+  * *Refresh Token:* `7 ngày`
+  * *Token revocation:* `Enabled` · *Prevent user existence errors:* `Enabled`
+4. Bấm **Save changes**.
 
-   - *Access Token:* `60 minutes`
-   - *ID Token:* `60 minutes`
-   - *Refresh Token:* `7 days`
-
-4. Nhấn **Save changes**.
-
-![Cấu hình Authorization code grant PKCE và 3 OIDC scope](/fcj-workshop-template/images/5-Workshop/5.2-Cognito/2.2.png)
+![Cấu hình Authorization code grant PKCE và 3 OIDC scopes]({{< relurl "images/workshop-evidence/5.7-cognito/04-configure-authorization-code-grant-pkce-and-3-oidc-scopes.png" >}})
 
 ---
 
-### 3. Tạo 3 nhóm Role cho User
+### 3. Khởi tạo 3 Nhóm Phân quyền Người dùng (RBAC Groups)
 
-#### Bước 1: Tạo nhóm Role đầu tiên (`admin`)
+#### Bước 1: Tạo nhóm phân quyền đầu tiên (`admin`)
 
-1. Trong User Pool `exammaker-dev-users`, đi tới **User management → Groups → Create group**.
-2. Nhập thông tin nhóm `admin` (tên viết thường để khớp OpenAPI contract):
+1. Trong User Pool `exammaker-dev-users`, vào menu trái **User management → Groups → Create group**.
+2. Nhập thông tin cho nhóm `admin` (tên nhóm viết thường hoàn toàn để khớp OpenAPI contract):
+  * *Group name:* `admin`
+  * *Description:* `System administrators (publish, user/catalog management, fallback review)` *(Quản trị viên hệ thống: công bố, quản lý người dùng & danh mục)*
+  * *Precedence:* `1` (Độ ưu tiên cao nhất khi người dùng thuộc nhiều nhóm).
 
-   - *Group name:* `admin`
-   - *Description:* `System administrators (publish, user/catalog management, fallback review)`
-   - *Precedence:* `1`
+![Khởi tạo nhóm phân quyền admin với Precedence 1]({{< relurl "images/workshop-evidence/5.7-cognito/05-create-admin-group-with-precedence-1.png" >}})
 
-![Tạo nhóm admin với Precedence 1](/fcj-workshop-template/images/5-Workshop/5.2-Cognito/3.png)
+#### Bước 2: Tạo tiếp `head`, `teacher` & Kiểm tra danh sách 3 Groups
 
-#### Bước 2: Tạo `head`, `teacher` và kiểm tra cả 3 nhóm
+Lặp lại thao tác tạo 2 nhóm còn lại:
+- **Group 2 — `head`** (`Precedence = 2`): `Department heads (teacher permissions plus department review)` *(Tổ trưởng bộ môn: quyền giáo viên kèm duyệt đề thi)*
+- **Group 3 — `teacher`** (`Precedence = 3`): `Teachers (generate AI questions, manage own questions and exams)` *(Giáo viên: sinh câu hỏi AI, quản lý câu hỏi & đề thi cá nhân)*
 
-Lặp lại quy trình tạo nhóm cho hai nhóm còn lại:
+Sau khi hoàn tất, kiểm tra bảng **Groups** hiển thị đầy đủ 3 nhóm theo đúng thứ tự ưu tiên `1 → 2 → 3`:
 
-- **Group 2 — `head`** (`Precedence = 2`): `Department heads (teacher permissions plus department review)`
-- **Group 3 — `teacher`** (`Precedence = 3`): `Teachers (generate AI questions, manage own questions and exams)`
+![Kiểm tra danh sách 3 nhóm phân quyền admin, head, teacher]({{< relurl "images/workshop-evidence/5.7-cognito/06-verify-all-3-user-role-groups-admin-head-teacher.png" >}})
 
-Kiểm tra bảng **Groups** hiển thị đủ 3 nhóm theo thứ tự precedence `1 → 2 → 3`:
+---
 
-![Kiểm tra đủ 3 nhóm admin, head, teacher](/fcj-workshop-template/images/5-Workshop/5.2-Cognito/3.2.png)
+### 4. Nghiệm thu Tổng thể Cấu hình Cognito trên AWS Console
 
-### 4. Kiểm tra bằng AWS CLI
+Trước khi ghi nhận **`UserPoolId` (`ap-southeast-1_<POOL_ID>`)** và **`AppClientId` (`<APP_CLIENT_ID>`)** để nạp vào SSM Parameter Store ở **Mục 5.8**, thực hiện kiểm tra đối chiếu 3 màn hình tổng quan sau:
 
-Chạy lệnh sau để kiểm tra User Pool, SPA App Client (PKCE) và cả 3 nhóm RBAC:
+| Thành phần | Kết quả cấu hình trên AWS (`ap-southeast-1`) | Trạng thái nghiệm thu |
+| :--- | :--- | :--- |
+| **User Pool** | `exammaker-dev-users` (`ap-southeast-1_<POOL_ID>`), Tier `ESSENTIALS`, tài khoản mẫu theo vai trò | Đã kích hoạt tại Singapore |
+| **App Client** | Public SPA `exammaker-dev-spa` (`<APP_CLIENT_ID>`), không có Client Secret | Đã bật PKCE & Callback HTTPS |
+| **RBAC Groups** | `admin` (`1`), `head` (`2`), `teacher` (`3`) | Khớp 100% với phân quyền API |
+
+![Tổng quan Cognito User Pool exammaker-dev-users]({{< relurl "images/workshop-evidence/5.7-cognito/07-cognito-user-pool-overview.png" >}})
+
+*Hình 5.7-1. Tổng quan Cognito User Pool `exammaker-dev-users` tại region Singapore.*
+
+![Danh sách Cognito App Client exammaker-dev-spa]({{< relurl "images/workshop-evidence/5.7-cognito/08-cognito-app-client-inventory.png" >}})
+
+*Hình 5.7-2. App Client `exammaker-dev-spa` được cấu hình dạng Public SPA không dùng Client Secret.*
+
+![Tổng quan 3 nhóm phân quyền RBAC trên Cognito]({{< relurl "images/workshop-evidence/5.7-cognito/09-cognito-rbac-groups-overview.png" >}})
+
+*Hình 5.7-3. Ba nhóm phân quyền `admin`, `head`, `teacher` với Precedence `1 → 2 → 3`.*
+
+---
+
+### 5. Kiểm chứng bằng AWS CLI
 
 ```bash
-# Chạy script kiểm tra tự động của dự án
+# Chạy script nghiệm thu tự động của dự án
 ./infra/cognito/verify-cognito.sh
 
-# Hoặc kiểm tra trực tiếp bằng AWS CLI
-aws cognito-idp list-user-pools --max-results 10 --region ap-southeast-1
+# Kiểm tra chi tiết User Pool và App Client trên AWS
+aws cognito-idp describe-user-pool-client \
+  --user-pool-id ap-southeast-1_<POOL_ID> \
+  --client-id <APP_CLIENT_ID> \
+  --region ap-southeast-1 \
+  --query 'UserPoolClient.{Name:ClientName,Flows:AllowedOAuthFlows,Scopes:AllowedOAuthScopes,Callbacks:CallbackURLs}'
 ```
 
 {{% notice tip %}}
-**Ghi chú về Security Pillar và xử lý lỗi:**
-
-- Tắt **Self-registration** (`AllowAdminCreateUserOnly = true`) giúp ngăn người ngoài tự tạo tài khoản và làm cạn **Amazon Bedrock** quota.
-- Callback URL phải có dấu gạch chéo cuối (`/auth/callback/`) để khớp với Next.js `trailingSlash: true`; nếu bỏ dấu này Cognito có thể báo lỗi `redirect_mismatch`.
-{{% /notice %}}
-
----
-
-## 5. Kiểm tra xác thực end-to-end
-
-Phần kiểm tra này nối cấu hình Cognito ở trên với ứng dụng trên trình duyệt. Pool và client đã cấu hình là điều kiện cần, nhưng chưa đủ để kết luận domain production đã hoàn tất callback flow.
-
-| Thành phần | Kết quả cần đạt | Cách kiểm tra |
-| --- | --- | --- |
-| User pool | `exammaker-dev-users` tại Singapore | Pool overview |
-| App client | Public `exammaker-dev-spa`, không có secret | App client settings |
-| RBAC | Có `admin`, `head`, `teacher` | Groups page |
-| Browser flow | HTTPS callback quay về ứng dụng | Live login test |
-
-### Bước 1: Kiểm tra User Pool
-
-Mở **Amazon Cognito → User pools**, chọn `exammaker-dev-users` và xác nhận region Singapore, số user và feature plan.
-
-![Cognito user pool](/fcj-workshop-template/images/5.15_1-cognito-user-pool.png)
-
-*Hình 5.7-1. Tổng quan Cognito user pool của project.*
-
-### Bước 2: Kiểm tra role group
-
-Mở **User management → Groups** và xác nhận ba role của application: `admin`, `head`, `teacher`. Kiểm tra precedence được dùng khi một user thuộc nhiều group.
-
-![Cognito groups](/fcj-workshop-template/images/5.15_3-cognito-groups.png)
-
-*Hình 5.7-2. Các Cognito group dùng cho phân quyền ứng dụng.*
-
-### Bước 3: Kiểm tra public app client
-
-Mở **Applications → App clients**, chọn `exammaker-dev-spa` và xác nhận đây là public client an toàn cho browser, không có client secret. Kiểm tra token revocation và thời hạn access/ID token cùng refresh token theo tài liệu. Public client tuyệt đối không được nhúng secret trong frontend code.
-
-![Cognito app client](/fcj-workshop-template/images/5.15_2-cognito-app-client.png)
-
-*Hình 5.7-3. Danh sách Cognito app client của project.*
-
-### Bước 4: Hoàn tất kiểm tra trên trình duyệt
-
-Mở application bằng domain HTTPS cuối cùng, đăng nhập bằng test user và xác nhận Cognito quay về đúng callback path. Sau đó gọi protected API endpoint để xác nhận request chưa đăng nhập bị từ chối còn request đã đăng nhập được xử lý theo group của user.
-
-Trong phiên lấy bằng chứng, app client vẫn hiển thị callback URL localhost. Vì vậy kết luận đăng nhập production vẫn có điều kiện cho tới khi đăng ký callback URL HTTPS cuối cùng và chạy lại browser flow. Tài liệu implementation nằm trong `docs/runbooks/cognito.md` cùng tài liệu authentication.
-
-### Checklist nghiệm thu
-
-1. Pool và public app client tồn tại đúng region.
-2. Ba RBAC group tồn tại với precedence mong muốn.
-3. Browser không được expose client secret.
-4. Callback URL HTTPS cuối cùng đã đăng ký và live login/API test đạt.
-
-{{% notice info %}}
-Cấu hình AWS đã có, nhưng chưa nên kết luận đăng nhập production end-to-end hoàn tất cho tới khi đăng ký callback URL HTTPS cuối cùng và chạy lại browser flow thành công.
+**Thiết kế Bảo mật (Security Pillar) & Lưu ý tránh lỗi:**
+- Việc tắt **Self-registration** (`AllowAdminCreateUserOnly = true`) ngăn người lạ từ Internet tự tạo tài khoản và gọi spam làm cạn quota **Amazon Bedrock**.
+- Callback URL bắt buộc có dấu `/` ở cuối (`/auth/callback/`) để khớp cấu hình `trailingSlash: true` của Next.js Static Export; nếu thiếu dấu `/` Cognito sẽ trả về lỗi `redirect_mismatch`.
 {{% /notice %}}

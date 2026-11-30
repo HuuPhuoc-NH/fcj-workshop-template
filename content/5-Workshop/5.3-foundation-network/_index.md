@@ -1,72 +1,120 @@
 ---
-title: "Foundation Network & Security Evidence"
+title: "Foundation Network: VPC, Subnets, Route Tables & Security Groups"
 weight: 3
 chapter: false
 pre: " <b> 5.3. </b> "
 aliases:
-  - /5-workshop/5.11-foundation-network/
-  - /vi/5-workshop/5.11-foundation-network/
+  - "/en/5-workshop/5.3-section/"
 ---
 
-This evidence records the AWS networking foundation delivered for O2: a dedicated `aem-demo-vpc`, public and private subnets, separate route tables, no NAT Gateway, and least-privilege security groups.
+In this first implementation section, we build the networking and perimeter security foundation on **Amazon VPC** in **`ap-southeast-1` (Singapore)**: the `aem-demo-vpc` (`10.20.0.0/16`), isolated Public and Private Subnets across 3 Availability Zones, dedicated Route Tables, Internet Gateway `aem-demo-igw`, **zero NAT Gateways (\$0)**, and 2 least-privilege Security Groups (`aem-ec2-sg` and `aem-rds-sg`).
 
-The goal is to keep the public entry point limited to the EC2 web tier while the database remains private. The screenshots below are read-only console evidence of the final network objects.
+{{% notice info %}}
+**Why Section `5.3` Must Be Provisioned First:**
+In AWS, **Amazon RDS PostgreSQL (`5.5`)** and **Amazon EC2 (`5.9`)** cannot be created until the VPC, Public/Private Subnets, and Security Group pair (`aem-ec2-sg` → `aem-rds-sg`) exist. Building this network foundation first guarantees strict private database isolation from day one.
+{{% /notice %}}
 
-## VPC, subnets, and routing
+---
 
-- **VPC:** `aem-demo-vpc` with CIDR `10.20.0.0/16`.
-- **Subnets:** `aem-public-a`, `aem-private-a`, and `aem-private-b`.
-- **Public route table:** default route `0.0.0.0/0` to the Internet Gateway; the private route table keeps only the local VPC route.
-- **Cost control:** the NAT Gateway list is empty, matching the no-NAT architecture.
+### 1. VPC, 3 Subnets, Internet Gateway & Route Tables
 
-### Step 1: Confirm the project VPC and subnet layout
+#### Target Network Topology in AWS (`ap-southeast-1`)
 
-In **VPC → Your VPCs**, select `aem-demo-vpc` and confirm that DNS hostnames and DNS resolution are enabled. Then open **Subnets** and verify that the `aem-public-a` subnet is separated from `aem-private-a` and `aem-private-b`.
+* *VPC:* `aem-demo-vpc` — CIDR `10.20.0.0/16`, with both `DNS hostnames = Enabled` and `DNS resolution = Enabled`.
+* *Public Subnet (Web/App Tier):*
+  * `aem-public-a` (`ap-southeast-1a`) — CIDR `10.20.1.0/24`
+* *2 Private Subnets (RDS Database Tier Across 2 AZs):*
+  * `aem-private-a` (`ap-southeast-1b`) — CIDR `10.20.11.0/24`
+  * `aem-private-b` (`ap-southeast-1c`) — CIDR `10.20.12.0/24`
+* *Internet Gateway:* `aem-demo-igw` attached to `aem-demo-vpc`.
+* *Public Route Table (`aem-public-rt`):* associated with `aem-public-a`, containing local route `10.20.0.0/16 → local` and default route `0.0.0.0/0 → aem-demo-igw`.
+* *Private Route Table (`aem-private-rt`):* associated with `aem-private-a` and `aem-private-b`, **retaining only the local route `10.20.0.0/16 → local`**.
+* *Cost Optimization (No-NAT Architecture):* The NAT Gateway inventory is empty (`0 NAT gateways`), saving over **\$32/month** in fixed hourly charges.
 
-![aem-demo-vpc details](/fcj-workshop-template/images/5.11_1-vpc.png)
+#### Step 1: Verify VPC, Subnets & Route Tables
 
-*Figure 5.11-1. VPC details.*
+1. Open **VPC → Your VPCs**, select `aem-demo-vpc` (`10.20.0.0/16`), and confirm `Available` state with `DNS hostnames` and `DNS resolution` enabled.
+2. Open **Subnets** and verify that `aem-public-a` (`10.20.1.0/24` in `ap-southeast-1a`) is separated from the two private subnets `aem-private-a` (`10.20.11.0/24` in `ap-southeast-1b`) and `aem-private-b` (`10.20.12.0/24` in `ap-southeast-1c`).
 
-![Public route table](/fcj-workshop-template/images/5.11_3-public-route-table-details.png)
+![aem-demo-vpc 10.20.0.0/16 details]({{< relurl "images/workshop-evidence/5.3-foundation-network/01-aem-demo-vpc-10-20-0-0-16-details.png" >}})
 
-*Figure 5.11-2. Public route table and Internet Gateway route.*
+*Figure 5.3-1. VPC details for `aem-demo-vpc` (`10.20.0.0/16`).*
 
-![Private route table](/fcj-workshop-template/images/5.11_4-private-route-table-details.png)
+3. Open **Route tables → `aem-public-rt`** and confirm the active `0.0.0.0/0` route pointing to Internet Gateway `aem-demo-igw`:
 
-*Figure 5.11-3. Private route table with local-only routing.*
+![Public route table aem-public-rt and Internet Gateway route]({{< relurl "images/workshop-evidence/5.3-foundation-network/02-public-route-table-aem-public-rt-and-internet-gateway-route.png" >}})
 
-This split makes the intended traffic flow explicit: Internet-facing HTTP/HTTPS reaches the EC2 web tier, while RDS is placed in private subnets and is reachable only through the database security-group relationship.
+*Figure 5.3-2. Public route table (`aem-public-rt`) routing Internet traffic through the Internet Gateway.*
 
-## Security-group evidence
+4. Open **Route tables → `aem-private-rt`** and confirm that the two private subnets carry only the internal `10.20.0.0/16 → local` route, with zero Internet or NAT Gateway routes:
 
-- `aem-ec2-sg` exposes HTTP/HTTPS only; SSH port 22 is not opened.
-- `aem-rds-sg` permits PostgreSQL 5432 only from `aem-ec2-sg`.
+![Private route table aem-private-rt with local-only routing]({{< relurl "images/workshop-evidence/5.3-foundation-network/03-private-route-table-aem-private-rt-with-local-only-routing.png" >}})
 
-### Step 2: Confirm the security boundaries
+*Figure 5.3-3. Private route table (`aem-private-rt`) isolating the database tier.*
 
-The EC2 group has web ingress rules but no port 22 rule. The RDS group uses the EC2 security-group ID as its source instead of opening PostgreSQL to the public Internet.
+---
 
-![EC2 security group rules](/fcj-workshop-template/images/5.11_5-ec2-security-group-rules.png)
+### 2. Least-Privilege Security Groups
 
-*Figure 5.11-4. EC2 security group rules.*
+The architecture enforces strict perimeter boundaries via **Security Group Chaining**:
+* **`aem-ec2-sg`** *(EC2 origin for AI Exam Maker)*:
+  * **Inbound:** Allows HTTP `TCP 80` (`0.0.0.0/0`) and HTTPS `TCP 443` (`0.0.0.0/0`) only.
+  * **SSH-Free Posture:** **SSH port `TCP 22` is completely omitted** — all server administration uses **AWS Systems Manager Session Manager**.
+* **`aem-rds-sg`** *(PostgreSQL access from EC2 only)*:
+  * **Inbound:** Permits PostgreSQL `TCP 5432` strictly from the security-group ID of **`aem-ec2-sg`**.
 
-![RDS security group rule](/fcj-workshop-template/images/5.11_6-rds-security-group-rules.png)
+#### Step 2: Verify `aem-ec2-sg` and `aem-rds-sg` Security Boundaries
 
-*Figure 5.11-5. RDS PostgreSQL access restricted to the EC2 security group.*
+1. Open **EC2 → Network & Security → Security Groups → `aem-ec2-sg`** and verify that **Inbound rules** contain only ports `80` and `443` (no port `22` rule):
 
-This is the evidence for O2: the application host can reach the database, but arbitrary Internet clients cannot.
+![EC2 Security Group aem-ec2-sg inbound rules]({{< relurl "images/workshop-evidence/5.3-foundation-network/04-ec2-security-group-aem-ec2-sg-inbound-rules.png" >}})
 
-## Repository evidence
+*Figure 5.3-4. `aem-ec2-sg` inbound rules exposing only HTTP/HTTPS with port 22 closed.*
 
-The implementation and runbook are kept in `docs/aws-o2-vpc-security-groups.md` and `infra/`; real IDs and ARNs are not hard-coded in the documentation.
+2. Open **`aem-rds-sg`** and verify that **Inbound rules** allow `PostgreSQL (TCP 5432)` exclusively from `aem-ec2-sg`:
 
-![Repository documentation](/fcj-workshop-template/images/5.11_7-github-docs.png)
+![RDS Security Group aem-rds-sg inbound rules]({{< relurl "images/workshop-evidence/5.3-foundation-network/05-rds-security-group-aem-rds-sg-inbound-rules.png" >}})
 
-*Figure 5.11-6. Repository documentation and infrastructure folders.*
+*Figure 5.3-5. `aem-rds-sg` accepting PostgreSQL 5432 connections strictly from `aem-ec2-sg`.*
 
-### Verification checklist
+---
 
-1. VPC state is **Available** and uses `10.20.0.0/16`.
-2. The public route table has an active Internet Gateway route.
-3. The private route table has no NAT route.
-4. EC2 has HTTP/HTTPS ingress only; RDS has PostgreSQL ingress from the EC2 group only.
+### 3. Runbook Documentation & AWS CLI Verification
+
+The networking runbook and scripts are tracked under `docs/aws-o2-vpc-security-groups.md` and `infra/`:
+
+![Repository documentation and infrastructure folder]({{< relurl "images/workshop-evidence/5.3-foundation-network/06-repository-documentation-and-infrastructure-folder.png" >}})
+
+*Figure 5.3-6. Repository runbook documentation and infrastructure directory.*
+
+Run the following AWS CLI commands to verify the VPC, 3 Subnets, 0 NAT Gateways, and 2 Security Groups:
+
+```bash
+# Verify VPC aem-demo-vpc (10.20.0.0/16)
+aws ec2 describe-vpcs \
+  --filters "Name=tag:Name,Values=aem-demo-vpc" \
+  --region ap-southeast-1 \
+  --query 'Vpcs[*].{VpcId:VpcId,Cidr:CidrBlock,State:State}'
+
+# Verify 3 Subnets (aem-public-a, aem-private-a, aem-private-b)
+aws ec2 describe-subnets \
+  --filters "Name=tag:Name,Values=aem-*" \
+  --region ap-southeast-1 \
+  --query 'Subnets[*].{Name:Tags[?Key==`Name`]|[0].Value,Cidr:CidrBlock,AZ:AvailabilityZone}' \
+  --output table
+
+# Verify 2 Security Groups (aem-ec2-sg and aem-rds-sg)
+aws ec2 describe-security-groups \
+  --filters "Name=group-name,Values=aem-ec2-sg,aem-rds-sg" \
+  --region ap-southeast-1 \
+  --query 'SecurityGroups[*].{Name:GroupName,GroupId:GroupId,Description:Description}' \
+  --output table
+```
+
+{{% notice tip %}}
+**Section 5.3 Completion Checklist (Required by Section 5.5 RDS and Section 5.9 EC2):**
+1. VPC `aem-demo-vpc` (`10.20.0.0/16`) is **Available** with DNS hostnames & DNS resolution enabled.
+2. Subnets `aem-public-a` (`10.20.1.0/24` in `1a`), `aem-private-a` (`10.20.11.0/24` in `1b`), and `aem-private-b` (`10.20.12.0/24` in `1c`) are active.
+3. `aem-public-rt` routes via `aem-demo-igw`; `aem-private-rt` is local-only (**0 NAT Gateways**).
+4. `aem-ec2-sg` exposes ports 80/443 only (no port 22); `aem-rds-sg` allows port 5432 strictly from `aem-ec2-sg`.
+{{% /notice %}}

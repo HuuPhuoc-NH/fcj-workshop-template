@@ -1,134 +1,124 @@
 ---
-title: "Thiết lập Amazon RDS PostgreSQL 16"
-date: 2026-11-29
-weight: 5
-chapter: false
-pre: " <b> 5.5. </b> "
+title : "Thiết lập Cơ sở dữ liệu Amazon RDS PostgreSQL 16"
+weight : 5
+chapter : false
+pre : " <b> 5.5. </b> "
 aliases:
-  - /5-workshop/5.4-rds-postgresql/
-  - /vi/5-workshop/5.4-rds-postgresql/
+  - "/vi/5-workshop/5.5-section/"
 ---
 
-Trong phần này, chúng ta triển khai database **Amazon RDS PostgreSQL 16.13-R2** (`exammaker-dev-pg`) bên trong 2 **Private Subnet** (`aem-private-a` và `aem-private-b`) của `aem-demo-vpc`. Database sử dụng instance ARM64 Graviton `db.t4g.micro`, storage **20 GiB gp3**, mã hóa bằng key `aws/rds` ($0) và backup tự động trong 3 ngày.
+Sau khi đã có VPC `aem-demo-vpc`, 2 Private Subnets (`aem-private-a`, `aem-private-b`) và Security Group `aem-rds-sg` ở **Mục 5.3**, trong phần này chúng ta triển khai cơ sở dữ liệu **Amazon RDS PostgreSQL 16.13** (`exammaker-dev-pg`) cô lập hoàn toàn trong mạng nội bộ, sử dụng dòng chip ARM64 Graviton `db.t4g.micro`, ổ đĩa `gp3` 20 GiB, mã hóa `aws/rds` (\$0) và sao lưu tự động 3 ngày.
 
 ---
 
-## 1. Tạo DB Subnet Group
+### 1. Khởi tạo DB Subnet Group từ 2 Private Subnets (Đã tạo ở Mục 5.3)
 
-### Bước 1: Tạo DB Subnet Group trên 2 Availability Zone
+#### Bước 1: Tạo DB Subnet Group trải trên 2 Availability Zones
 
-1. Mở **Aurora and RDS** → chọn **Subnet groups** → bấm **Create DB subnet group**.
-2. Cấu hình subnet group:
+1. Mở **Aurora and RDS** → menu trái chọn **Subnet groups → Create DB subnet group**.
+2. Cấu hình thông tin cơ bản:
+  * *Name:* `exammaker-dev-db-subnets`
+  * *Description:* `Private DB subnet group for AI Exam Maker (dev)`
+  * *VPC:* `aem-demo-vpc` (`10.20.0.0/16` — đã thiết lập ở Mục 5.3)
+  * *Availability Zones:* chọn 2 AZ là `ap-southeast-1b` và `ap-southeast-1c`.
 
-   - **Name:** `exammaker-dev-db-subnets`
-   - **Description:** `Private DB subnet group for AI Exam Maker (dev)`
-   - **VPC:** `aem-demo-vpc` (`10.20.0.0/16` — 3 Subnet, 3 Availability Zone)
-   - **Availability Zones:** chọn 2 AZ (`ap-southeast-1b` và `ap-southeast-1c`).
+![Khởi tạo DB Subnet Group exammaker-dev-db-subnets]({{< relurl "images/workshop-evidence/5.5-rds-postgresql/01-create-db-subnet-group-exammaker-dev-db-subnets.png" >}})
 
-<img src="/fcj-workshop-template/images/5-Workshop/5.4-rds-postgresql/sample-4.png" alt="Tạo DB Subnet Group exammaker-dev-db-subnets">
+#### Bước 2: Gắn duy nhất 2 Private Subnets (Cô lập hoàn toàn khỏi Internet)
 
-### Bước 2: Chỉ gắn 2 Private Subnet (cô lập khỏi Internet)
-
-Chỉ chọn **2 Private Subnet** không có route tới Internet Gateway và không sử dụng NAT Gateway:
-
-- **Private Subnet 1** (`aem-private-a`): AZ `ap-southeast-1b`, CIDR `10.20.11.0/24`
-- **Private Subnet 2** (`aem-private-b`): AZ `ap-southeast-1c`, CIDR `10.20.12.0/24`
+Chọn chính xác **2 Private Subnets** thuộc `aem-private-rt` (không có route ra Internet Gateway và không dùng NAT Gateway):
+* *Private Subnet 1 (`aem-private-a`):* AZ `ap-southeast-1b` · CIDR `10.20.11.0/24`
+* *Private Subnet 2 (`aem-private-b`):* AZ `ap-southeast-1c` · CIDR `10.20.12.0/24`
 
 Bấm **Create** để hoàn tất.
 
-<img src="/fcj-workshop-template/images/5-Workshop/5.4-rds-postgresql/sample-4.2.png" alt="Gắn hai private subnet">
+![Gắn 2 Private Subnets 10.20.11.0/24 và 10.20.12.0/24]({{< relurl "images/workshop-evidence/5.5-rds-postgresql/02-attach-2-private-subnets-10-20-11-0-24-and-10-20-12-0-24.png" >}})
 
 ---
 
-## 2. Chọn PostgreSQL 16, Single-AZ và thông tin đăng nhập
+### 2. Chọn Engine PostgreSQL 16, Single-AZ & Tài khoản Quản trị
 
-### Bước 1: Chọn phương thức tạo và template
+#### Bước 1: Chọn phương thức khởi tạo & Template
 
-1. Mở **Aurora and RDS** → **Databases** → **Create database**.
+1. Vào **Aurora and RDS → Databases → Create database**.
 2. Chọn:
+  * *Database creation method:* `Full configuration`
+  * *Engine type:* `PostgreSQL`
+  * *Templates:* `Dev/Test`
 
-   - **Database creation method:** `Full configuration`
-   - **Engine type:** `PostgreSQL`
-   - **Templates:** `Dev/Test`
+![Chọn Full configuration, PostgreSQL và Dev/Test template]({{< relurl "images/workshop-evidence/5.5-rds-postgresql/03-select-full-configuration-postgresql-and-dev-test-template.png" >}})
 
-<img src="/fcj-workshop-template/images/5-Workshop/5.4-rds-postgresql/sample-5.png" alt="Chọn Full configuration, PostgreSQL và Dev/Test">
+#### Bước 2: Chọn chế độ Single-AZ tối ưu chi phí
 
-### Bước 2: Chọn triển khai Single-AZ để tiết kiệm chi phí
+Tại mục **Availability and durability**, chọn `Single-AZ DB instance deployment (1 instance)` (độ sẵn sàng **99.5% uptime**, `MultiAZ = false`) để tránh nhân đôi chi phí vận hành trong giai đoạn dev/demo.
 
-Trong **Availability and durability**, chọn **Single-AZ DB instance deployment (1 instance)** (`99.5% uptime`, `MultiAZ = false`) để không nhân đôi chi phí compute theo giờ trong môi trường phát triển và demo.
+![Chọn Single-AZ DB instance deployment]({{< relurl "images/workshop-evidence/5.5-rds-postgresql/04-select-single-az-db-instance-deployment.png" >}})
 
-<img src="/fcj-workshop-template/images/5-Workshop/5.4-rds-postgresql/sample-5.2.png" alt="Chọn triển khai Single-AZ">
+#### Bước 3: Chọn phiên bản PostgreSQL 16 & Thông tin quản trị
 
-### Bước 3: Chọn PostgreSQL 16 và thông tin master
+* *Engine version:* `PostgreSQL 16.13-R2` (Tắt **RDS Extended Support** để không phát sinh phí gia hạn ngầm).
+* *DB instance identifier:* `exammaker-dev-pg`
+* *Master username:* `exammaker_admin`
+* *Credentials management:* `Self managed` (mật khẩu sẽ được lưu bảo mật dưới dạng `SecureString` tại SSM Parameter Store ở Mục 5.8).
 
-- **Engine version:** `PostgreSQL 16.13-R2` (tắt **RDS Extended Support** để tránh phí hỗ trợ mở rộng).
-- **DB instance identifier:** `exammaker-dev-pg`
-- **Master username:** `exammaker_admin`
-- **Credentials management:** `Self managed` (lưu mật khẩu master an toàn dưới dạng `SecureString` trong SSM Parameter Store).
-
-<img src="/fcj-workshop-template/images/5-Workshop/5.4-rds-postgresql/sample-5.4.png" alt="Cấu hình PostgreSQL 16.13-R2 và thông tin đăng nhập">
-
----
-
-## 3. Cấu hình db.t4g.micro, gp3 20 GiB và private network
-
-### Bước 1: Chọn instance db.t4g.micro và storage gp3
-
-1. **DB instance class:** chọn **Burstable classes (includes t classes)** → `db.t4g.micro` (2 vCPU, 1 GiB RAM, băng thông EBS tối đa 2.085 Mbps, network tối đa 5 Gbps, khoảng $0.020/giờ).
-2. **Storage type & capacity:** `General Purpose SSD (gp3)`, **Allocated storage = 20 GiB** (3.000 IOPS và 125 MiBps cơ bản).
-3. **Storage autoscaling:** **Enabled**, giới hạn **Maximum storage threshold = 40 GiB** để tránh chi phí storage tăng ngoài dự kiến.
-
-<img src="/fcj-workshop-template/images/5-Workshop/5.4-rds-postgresql/sample-6.png" alt="Cấu hình db.t4g.micro và gp3 storage">
-
-### Bước 2: Cấu hình kết nối private và security group
-
-Cấu hình network cho database như sau:
-
-- **VPC:** `aem-demo-vpc`
-- **DB subnet group:** `exammaker-dev-db-subnets`
-- **Public access:** `No` (không expose database bằng Public IP).
-- **VPC security group:** chọn `aem-rds-sg` (chỉ cho phép TCP port `5432` từ Security Group của backend EC2).
-
-<img src="/fcj-workshop-template/images/5-Workshop/5.4-rds-postgresql/sample-6.2.png" alt="Cấu hình private network và security group">
+![Cấu hình PostgreSQL 16.13-R2, exammaker-dev-pg và exammaker_admin]({{< relurl "images/workshop-evidence/5.5-rds-postgresql/05-configure-postgresql-16-13-r2-exammaker-dev-pg-and-exammaker-admin.png" >}})
 
 ---
 
-## 4. Cấu hình database exammaker, mã hóa và backup
+### 3. Cấu hình db.t4g.micro, gp3 20 GiB & Mạng Private
 
-### Cấu hình database ban đầu, KMS encryption và backup tự động
+#### Bước 1: Chọn cấu hình máy chủ `db.t4g.micro` & Ổ cứng `gp3`
 
-Mở rộng **Additional configuration** và đặt các thông số bảo mật, backup:
+1. **DB instance class:** chọn `Burstable classes (includes t classes)` → `db.t4g.micro` (**2 vCPUs, 1 GiB RAM**, EBS Bandwidth lên đến **2,085 Mbps**, Network lên đến **5 Gbps**, chi phí chỉ ~\$0.020/giờ).
+2. **Storage type & Capacity:** `General Purpose SSD (gp3)`, **Allocated storage = `20` GiB** (Baseline **3,000 IOPS**, **125 MiBps**).
+3. **Storage autoscaling:** `Enabled`, khóa trần **Maximum storage threshold = `40` GiB** để phòng tránh phình dung lượng ngoài kiểm soát.
 
-- **Initial database name:** `exammaker`
-- **DB parameter group:** `default.postgres16` (bật kết nối mã hóa qua `rds.force_ssl = 1`).
-- **Encryption:** **Enable encryption**, dùng AWS managed KMS key mặc định `aws/rds` ($0).
-- **Automated Backup:** **Enabled**
-  - **Backup retention period:** `3 days` (nằm trong dung lượng backup miễn phí 20 GiB).
-  - **Backup window:** `13:00 UTC` (`20:00` giờ Việt Nam), **Duration = 0.5 hours** (30 phút).
+![Cấu hình instance db.t4g.micro và ổ cứng gp3 20 GiB]({{< relurl "images/workshop-evidence/5.5-rds-postgresql/06-configure-db-t4g-micro-instance-and-gp3-20-gib-storage.png" >}})
 
-<img src="/fcj-workshop-template/images/5-Workshop/5.4-rds-postgresql/sample-7.png" alt="Cấu hình database exammaker, mã hóa và backup">
+#### Bước 2: Thiết lập kết nối Private & Security Group `aem-rds-sg`
 
-Bấm **Create database** để khởi tạo `exammaker-dev-pg`.
+* *VPC:* `aem-demo-vpc`
+* *DB subnet group:* `exammaker-dev-db-subnets`
+* *Public access:* `No` (`PubliclyAccessible = false` — tuyệt đối không gán Public IP cho cơ sở dữ liệu).
+* *VPC security group:* chọn `Existing` → **`aem-rds-sg`** (đã tạo ở Mục 5.3, chỉ mở duy nhất cổng TCP `5432` cho Security Group `aem-ec2-sg`).
+
+![Cấu hình mạng Private, Public access No và Security Group aem-rds-sg]({{< relurl "images/workshop-evidence/5.5-rds-postgresql/07-configure-private-networking-public-access-no-and-security-group-aem-rds.png" >}})
 
 ---
 
-## 5. Kiểm tra bằng AWS CLI
+### 4. Cấu hình Database exammaker, Mã hóa KMS & Sao lưu Tự động
 
-Chạy script kiểm tra tự động cho RDS PostgreSQL 16:
+#### Thiết lập cơ sở dữ liệu ban đầu, Mã hóa KMS & Automated Backup 3 Ngày
+
+Mở mục **Additional configuration** và cấu hình các thông số bảo mật & sao lưu:
+* *Initial database name:* `exammaker`
+* *DB parameter group:* `default.postgres16` (mặc định ép kết nối mã hóa `rds.force_ssl = 1`).
+* *Encryption:* `Enable encryption` với AWS managed KMS key `(default) aws/rds` (**\$0**).
+* *Automated Backup:* `Enabled`
+  * *Backup retention period:* `3` days (nằm gọn trong hạn mức 20 GB backup miễn phí).
+  * *Backup window:* `13:00` UTC (`20:00` giờ Việt Nam), **Duration = `0.5` hours** (30 phút).
+
+Bấm **Create database** để khởi tạo instance `exammaker-dev-pg` và ghi lại **Endpoint** sau khi chuyển sang trạng thái `Available` để nạp vào SSM Parameter Store ở Mục 5.8.
+
+![Cấu hình database exammaker, mã hóa aws/rds và Automated Backup 3 ngày]({{< relurl "images/workshop-evidence/5.5-rds-postgresql/08-configure-exammaker-database-aws-rds-encryption-and-3-day-automated-back.png" >}})
+
+---
+
+### 5. Kiểm chứng bằng AWS CLI
 
 ```bash
-# Chạy script kiểm tra RDS PostgreSQL 16
+# Chạy script nghiệm thu tự động cho RDS PostgreSQL 16
 ./infra/rds/verify-rds.sh
 
-# Hoặc kiểm tra trạng thái, private access và encryption bằng AWS CLI
+# Hoặc kiểm tra trạng thái, Private access và Encryption qua AWS CLI
 aws rds describe-db-instances \
   --db-instance-identifier exammaker-dev-pg \
   --region ap-southeast-1 \
-  --query 'DBInstances[0].{Status:DBInstanceStatus,Class:DBInstanceClass,Public:PubliclyAccessible,Encrypted:StorageEncrypted,MultiAZ:MultiAZ}'
+  --query 'DBInstances[0].{Status:DBInstanceStatus,EngineVer:EngineVersion,Class:DBInstanceClass,Storage:AllocatedStorage,MaxStorage:MaxAllocatedStorage,Public:PubliclyAccessible,Encrypted:StorageEncrypted,MultiAZ:MultiAZ,BackupDays:BackupRetentionPeriod}'
 ```
 
-> **Mẹo — Lý do về chi phí và bảo mật**
->
-> - Cô lập RDS hoàn toàn trong **2 Private Subnet** (`PubliclyAccessible = false`) và không dùng NAT Gateway giúp tiết kiệm hơn $32/tháng, đồng thời chặn truy cập Internet công khai.
-> - Tắt **RDS Extended Support** và dùng **Single-AZ `db.t4g.micro`** giữ chi phí compute khoảng $0.020/giờ; Storage Autoscaling được giới hạn ở 40 GiB.
-
+{{% notice tip %}}
+**Tối ưu Chi phí & Bảo mật (Cost & Security Pillars):**
+- Đặt RDS hoàn toàn trong **2 Private Subnets** (`PubliclyAccessible = false`) và không dùng NAT Gateway giúp tiết kiệm hơn **\$32/tháng** mà vẫn cô lập hoàn toàn CSDL khỏi Internet.
+- Tắt **RDS Extended Support** và chọn **Single-AZ `db.t4g.micro`** giúp giữ chi phí instance ở mức **~\$0.020/giờ** (**\$9.60/tháng** theo lịch vận hành 480 giờ/tháng, cộng **\$3.24/tháng** cho 20 GB storage & backup snapshot như trong đặc tả dự án), đồng thời khóa trần Storage Autoscaling ở `40 GiB`.
+{{% /notice %}}
