@@ -18,15 +18,27 @@ The purpose of this setup is to remove static AWS access keys from CI/CD. Each w
 
 Open **IAM → Identity providers** to confirm the provider, then open **IAM → Roles** and filter by `aem-`. The two GitHub deploy roles should show the GitHub OIDC provider as their trusted entity. Their trust policies must restrict the repository and the `main` branch.
 
+![GitHub OIDC provider](/fcj-workshop-template/images/5.15_1-oidc-provider.png)
+
+*Figure 5.15-1. IAM identity providers page showing the GitHub Actions OIDC provider.*
+
+![GitHub deployment roles](/fcj-workshop-template/images/5.15_2-iam-roles.png)
+
+*Figure 5.15-2. IAM roles filtered by the project prefix, including the backend and frontend deploy roles.*
+
 ![Repository and infrastructure evidence](/fcj-workshop-template/images/5.12_7-github-docs.png)
 
-*Figure 5.15-1. Repository documentation and infrastructure layout supporting the deployment roles.*
+*Figure 5.15-3. Repository documentation and infrastructure layout supporting the deployment roles.*
 
 ## Step 2: Verify the deployment workflows
 
 Open the repository **Actions** tab and check the latest runs for `CI`, `Deploy backend`, and `Deploy frontend`. A successful backend run publishes the release to the EC2 runtime; a successful frontend run syncs the static artifact to S3. The workflow keeps the previous artifact available for rollback.
 
 The implementation references are `docs/aws-o6-github-oidc.md`, `docs/aws-o7-frontend-cicd.md`, and `infra/deploy/`. The current pipeline no longer claims a CloudFront invalidation step because CloudFront was removed from the active architecture.
+
+![GitHub Actions workflow history](/fcj-workshop-template/images/5.15_3-actions-runs.png)
+
+*Figure 5.15-4. GitHub Actions workflow history used to verify CI/CD execution.*
 
 {{% notice tip %}}
 The evidence proves both identity and delivery: OIDC removes long-lived keys, the trust policy limits who can assume the roles, and the Actions history proves the workflows completed.

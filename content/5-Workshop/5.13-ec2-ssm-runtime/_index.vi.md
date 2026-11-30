@@ -22,13 +22,25 @@ Runtime được chọn nhỏ để phù hợp demo tiết kiệm chi phí. Các
 
 Instance `aem-exammaker-ec2` nằm tại `ap-southeast-1`. Console thể hiện loại `t4g.small`, trạng thái Running, health check đạt và private address dùng trong VPC.
 
+![Tổng quan EC2 instance](/fcj-workshop-template/images/5.13_2-ec2-instance-overview.png)
+
+*Hình 5.13-2. Tổng quan EC2 project đang ở trạng thái Running.*
+
 ## Bước 2: Kiểm tra EBS và network identity
 
 Mở tab **Storage** của instance để xác nhận root volume gp3 30 GiB được mã hóa và gắn tại `/dev/xvda`. Sau đó vào **EC2 → Network & Security → Elastic IPs** để xác nhận Elastic IP của project vẫn gắn với instance.
 
+![Tổng quan EBS volume](/fcj-workshop-template/images/5.13_3-ebs-volume.png)
+
+*Hình 5.13-3. EBS volume gp3 30 GiB của project.*
+
 ## Bước 3: Kiểm tra quản trị không dùng SSH
 
 Mở **Systems Manager → Fleet Manager → Managed nodes** và xác nhận `aem-exammaker-ec2` đang online. Dùng **Session Manager** thay vì mở inbound SSH; cách này giữ port 22 đóng và không cần private key dài hạn.
+
+![SSM managed node](/fcj-workshop-template/images/5.13_4-ssm-managed-node.png)
+
+*Hình 5.13-4. Systems Manager hiển thị một managed node cho runtime.*
 
 ## Bước 4: Kiểm tra instance profile least privilege
 

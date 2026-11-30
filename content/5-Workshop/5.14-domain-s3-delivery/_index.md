@@ -17,14 +17,18 @@ This page separates the original delivery design from the current deployed state
 
 The frontend bucket contains the static release output, while the backend bucket keeps deployable release artifacts for repeatable deployment and rollback. Keep both buckets private and access them through the project IAM roles.
 
+![Project S3 buckets](/fcj-workshop-template/images/5.14_1-s3-buckets.png)
+
+*Figure 5.14-1. AWS S3 bucket inventory showing the frontend and backend artifact stores.*
+
 ### Step 2: Verify the HTTPS delivery host
 - **HTTPS:** Nginx and Certbot are the current delivery path on EC2; the domain/HTTPS runbook is `docs/aws-o4-domain-https.md`.
 
 The EC2 instance is the current origin. Nginx terminates HTTPS and forwards `/api` traffic to the backend service while serving the frontend build. The certificate renewal hook is maintained with the deployment configuration.
 
-![Delivery host evidence](/fcj-workshop-template/images/5.13_1-ec2-instance.png)
+![Delivery host evidence](/fcj-workshop-template/images/5.13_2-ec2-instance-overview.png)
 
-*Figure 5.14-1. The EC2 delivery host used by the current architecture.*
+*Figure 5.14-2. The EC2 delivery host used by the current architecture.*
 
 ### Step 3: Record the CloudFront design decision
 - **Architecture note:** the repository records that CloudFront was removed on 27 Nov 2026. The AWS console verification therefore correctly shows no active CloudFront distribution, hosted zone, or ACM certificate in the checked account/region; this page does not claim otherwise.

@@ -18,15 +18,27 @@ Mục tiêu là loại bỏ AWS access key tĩnh khỏi CI/CD. Mỗi workflow nh
 
 Mở **IAM → Identity providers** để xác nhận provider, sau đó vào **IAM → Roles** và lọc `aem-`. Hai deploy role GitHub phải hiển thị GitHub OIDC provider là trusted entity. Trust policy cần giới hạn repository và nhánh `main`.
 
+![GitHub OIDC provider](/fcj-workshop-template/images/5.15_1-oidc-provider.png)
+
+*Hình 5.15-1. IAM identity providers hiển thị GitHub Actions OIDC provider.*
+
+![GitHub deployment roles](/fcj-workshop-template/images/5.15_2-iam-roles.png)
+
+*Hình 5.15-2. IAM Roles được lọc theo prefix project, gồm backend và frontend deploy role.*
+
 ![Bằng chứng repository và hạ tầng](/fcj-workshop-template/images/5.12_7-github-docs.png)
 
-*Hình 5.15-1. Bố cục repository và tài liệu hỗ trợ deploy role.*
+*Hình 5.15-3. Bố cục repository và tài liệu hỗ trợ deploy role.*
 
 ## Bước 2: Kiểm tra workflow deployment
 
 Mở tab **Actions** của repository và kiểm tra run mới nhất của `CI`, `Deploy backend` và `Deploy frontend`. Backend run thành công sẽ publish release tới EC2; frontend run thành công sẽ sync static artifact lên S3. Workflow giữ artifact trước đó để rollback.
 
 Tài liệu tham chiếu là `docs/aws-o6-github-oidc.md`, `docs/aws-o7-frontend-cicd.md` và `infra/deploy/`. Pipeline hiện tại không còn khẳng định có bước CloudFront invalidation vì CloudFront đã được bỏ khỏi kiến trúc hoạt động.
+
+![Lịch sử GitHub Actions](/fcj-workshop-template/images/5.15_3-actions-runs.png)
+
+*Hình 5.15-4. Lịch sử workflow GitHub Actions dùng để xác minh CI/CD.*
 
 {{% notice tip %}}
 Bằng chứng bao gồm cả identity và delivery: OIDC loại bỏ key dài hạn, trust policy giới hạn người được assume role, còn Actions history chứng minh workflow đã chạy xong.

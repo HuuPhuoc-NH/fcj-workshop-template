@@ -17,9 +17,21 @@ The verification is split into identity storage, the browser app client, and rol
 
 In **Amazon Cognito → User pools**, open `exammaker-dev-users` and confirm the Singapore region, user count, and feature plan. Then open **Groups** and verify `admin`, `head`, and `teacher` are present with the intended precedence.
 
+![Cognito user pool](/fcj-workshop-template/images/5.16_1-cognito-user-pool.png)
+
+*Figure 5.16-1. Cognito user pool inventory for the project.*
+
+![Cognito groups](/fcj-workshop-template/images/5.16_3-cognito-groups.png)
+
+*Figure 5.16-2. Cognito role groups used for application authorization.*
+
 ## Step 2: Verify the public app client
 
 Open the `exammaker-dev-spa` app client and confirm that it has no client secret, token revocation is enabled, and the access/ID and refresh-token lifetimes match the documented values. A public browser client must not contain an embedded secret.
+
+![Cognito app client](/fcj-workshop-template/images/5.16_2-cognito-app-client.png)
+
+*Figure 5.16-3. Public Cognito app client configuration.*
 
 ## Step 3: Complete the browser verification
 - **Verification note:** the checked client configuration still displayed the localhost callback URL. Before claiming production end-to-end login, confirm that the final HTTPS domain callback URL is registered and then repeat the browser login test.

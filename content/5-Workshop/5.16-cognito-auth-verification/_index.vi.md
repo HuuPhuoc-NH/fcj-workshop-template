@@ -17,9 +17,21 @@ Việc xác minh được chia thành nơi lưu identity, app client cho trình 
 
 Trong **Amazon Cognito → User pools**, mở `exammaker-dev-users` và xác nhận region Singapore, số user và feature plan. Sau đó mở **Groups** để kiểm tra `admin`, `head`, `teacher` cùng precedence mong muốn.
 
+![Cognito user pool](/fcj-workshop-template/images/5.16_1-cognito-user-pool.png)
+
+*Hình 5.16-1. Danh sách Cognito user pool của project.*
+
+![Cognito groups](/fcj-workshop-template/images/5.16_3-cognito-groups.png)
+
+*Hình 5.16-2. Các group Cognito dùng cho phân quyền ứng dụng.*
+
 ## Bước 2: Kiểm tra public app client
 
 Mở app client `exammaker-dev-spa` và xác nhận không có client secret, token revocation đã bật, thời hạn access/ID token và refresh token đúng tài liệu. Browser client public không được chứa secret nhúng.
+
+![Cognito app client](/fcj-workshop-template/images/5.16_2-cognito-app-client.png)
+
+*Hình 5.16-3. Cấu hình Cognito public app client.*
 
 ## Bước 3: Hoàn tất kiểm tra trên trình duyệt
 - **Lưu ý kiểm tra:** cấu hình client được kiểm tra vẫn hiển thị callback URL localhost. Trước khi kết luận đăng nhập end-to-end production hoàn tất, cần xác nhận callback URL HTTPS cuối cùng đã được đăng ký rồi chạy lại bài test đăng nhập trên trình duyệt.
