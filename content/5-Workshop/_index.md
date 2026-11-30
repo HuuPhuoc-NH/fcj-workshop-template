@@ -23,3 +23,8 @@ This workshop follows the team's agreed six-part format and documents the real A
 9. [IAM Roles & S3 Artifact Bucket Setup](5.9-iam-and-s3-cd/)
 10. [Testing, Validation & Demo](5.10-testing-and-demo/)
 11. [Clean up](5.11-cleanup/)
+12. [Foundation Network & Security Evidence](5.12-foundation-network/)
+13. [EC2, EBS, Elastic IP & SSM Runtime](5.13-ec2-ssm-runtime/)
+14. [Domain, S3 & Delivery Architecture](5.14-domain-s3-delivery/)
+15. [GitHub OIDC & CI/CD Evidence](5.15-github-oidc-cicd/)
+16. [Cognito Authentication & Verification](5.16-cognito-auth-verification/)
