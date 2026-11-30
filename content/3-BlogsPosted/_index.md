@@ -15,11 +15,11 @@ This section indexes in-depth technical blogs and cloud architectural analyses p
 - **Community Post Proof:** [View the published post on AWS Study Group Facebook](https://www.facebook.com/groups/awsstudygroupfcj)
 - **Summary:** An in-depth architectural exploration of AWS Continuum for code vulnerabilities. The article explains how Continuum combines repository source code with live AWS context, validates exploitability in isolated environments, prioritizes findings by impact, and supports human-reviewed remediation through pull requests.
 
-### 3.2. [Session Policies in Amazon EKS Pod Identity](3.2-Blog3/)
+### 3.2. [When CloudFront Is Not Available: A Fallback with S3, Systems Manager, and EC2](3.2-Blog2/)
 
 - **Team Authors:** AI Exam Maker Engineering Team (First Cloud AI Journey).
 - **Community Post Proof:** [View the published post on AWS Study Group Facebook](https://www.facebook.com/groups/awsstudygroupfcj)
-- **Summary:** An overview of Amazon EKS Pod Identity session policies, which narrow IAM permissions for individual pods by intersecting a session policy with the permissions of the associated IAM role.
+- **Summary:** A practical guide to a controlled static frontend fallback pipeline using GitHub Actions → Amazon S3 → AWS Systems Manager → Amazon EC2 → Nginx when CloudFront is unavailable. It also covers keyless GitHub OIDC, SHA-256 checksum verification, and atomic `current` symlink rollback.
 
 ### 3.3. [Introducing AI Exam Maker: AI-Assisted Question Generation and Exam Management on AWS](3.3-Blog2/)
 
