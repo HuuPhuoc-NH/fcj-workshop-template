@@ -6,6 +6,8 @@ pre : " <b> 5.7. </b> "
 aliases:
   - "/vi/5-workshop/5.7-section/"
   - "/vi/5-workshop/5.15-section/"
+  - "/vi/5-workshop/5.3-cognito/"
+  - "/vi/5-workshop/5.15-cognito-auth-verification/"
 ---
 
 Trong phần này (hợp nhất toàn bộ quy trình khởi tạo và nghiệm thu xác thực thiết lập Cognito), chúng ta thiết lập dịch vụ định danh **Amazon Cognito User Pool** (`exammaker-dev-users`) ở phân tầng **Essentials** (miễn phí ≤ 10.000 MAU), cấu hình ứng dụng trình duyệt **Public Single-Page Application (SPA)** (`exammaker-dev-spa`) sử dụng luồng OAuth 2.0 Authorization Code + PKCE (không dùng Client Secret), đăng ký đầy đủ Callback URL cho cả `localhost` và domain sản phẩm `https://app.<your-domain>/auth/callback/`, đồng thời khởi tạo 3 nhóm phân quyền RBAC (`admin`, `head`, `teacher`).

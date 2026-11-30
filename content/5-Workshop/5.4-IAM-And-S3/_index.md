@@ -5,6 +5,7 @@ chapter : false
 pre : " <b> 5.4. </b> "
 aliases:
   - "/en/5-workshop/5.4-section/"
+  - "/en/5-workshop/5.4-iam-and-s3-cd/"
 ---
 
 In this section, we establish the identity and artifact-storage foundation required before launching compute or CI/CD workflows: the **GitHub OIDC Identity Provider** (`token.actions.githubusercontent.com`), **3 Least-Privilege IAM Roles** (`aem-*`) with zero long-lived access keys on the EC2 runtime or CI/CD pipelines and zero SSH exposure, **2 private S3 Artifact Buckets** (`aem-dev-backend-artifacts-<unique-suffix>` & `aem-dev-frontend-artifacts-<unique-suffix>`), and **Amazon Bedrock** inference profile verification.

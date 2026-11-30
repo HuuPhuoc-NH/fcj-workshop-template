@@ -5,6 +5,8 @@ chapter: false
 pre: " <b> 5.10. </b> "
 aliases:
   - "/vi/5-workshop/5.10-section/"
+  - "/vi/5-workshop/5.10-domain-s3-delivery/"
+  - "/vi/5-workshop/5.11-github-oidc-cicd/"
 ---
 
 Sau khi đã có **GitHub OIDC & 2 S3 Artifact Buckets (`5.4`)**, **RDS (`5.5`)**, **SQS (`5.6`)**, **Cognito (`5.7`)**, **SSM Parameter Store (`5.8`)** và **máy chủ EC2 `aem-exammaker-ec2` đã Online trên SSM (`5.9`)**, trong phần này (hợp nhất tên miền và HTTPS, GitHub OIDC, triển khai frontend, triển khai backend) chúng ta thiết lập chứng chỉ HTTPS qua **Certbot & Nginx** cho tên miền `app.<your-domain>`, cài đặt 2 dịch vụ **systemd** (`exammaker-api` & `exammaker-worker`), thực thi pipeline **GitHub Actions CI/CD** (kèm **EF Core Migration Bundle** & **Catalog Seed**) và chạy công cụ **Bootstrap Admin đầu tiên**.

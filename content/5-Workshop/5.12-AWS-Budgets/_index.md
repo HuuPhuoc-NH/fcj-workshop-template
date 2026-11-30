@@ -5,6 +5,7 @@ chapter : false
 pre : " <b> 5.12. </b> "
 aliases:
   - "/en/5-workshop/5.12-section/"
+  - "/en/5-workshop/5.13-aws-budgets/"
 ---
 
 In this final AWS configuration section (`5.12`), we establish an **AWS Budgets** financial guardrail (`exammaker-200usd-budget`) with a fixed **\$200.00/Quarterly** ceiling aggregated by `Unblended costs` and **4 automated email alert thresholds** governing all resources provisioned across Sections `5.3` through `5.11`.

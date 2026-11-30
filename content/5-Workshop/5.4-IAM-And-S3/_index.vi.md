@@ -5,6 +5,7 @@ chapter : false
 pre : " <b> 5.4. </b> "
 aliases:
   - "/vi/5-workshop/5.4-section/"
+  - "/vi/5-workshop/5.4-iam-and-s3-cd/"
 ---
 
 Trong phần này, chúng ta thiết lập nền tảng định danh bảo mật và kho lưu trữ gói cài đặt (Artifact Storage) trước khi khởi tạo máy chủ và ứng dụng: gồm **GitHub OIDC Identity Provider** (`token.actions.githubusercontent.com`), **3 IAM Roles** (`aem-*`) theo chuẩn **Least Privilege** (không dùng Access Key dài hạn trên máy chủ EC2 và pipeline CI/CD, không mở SSH port 22), **2 S3 Buckets riêng tư** (`aem-dev-backend-artifacts-<unique-suffix>` & `aem-dev-frontend-artifacts-<unique-suffix>`), đồng thời kiểm chứng quyền gọi 2 inference profiles của **Amazon Bedrock**.

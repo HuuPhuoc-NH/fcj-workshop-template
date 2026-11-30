@@ -5,6 +5,7 @@ chapter : false
 pre : " <b> 5.11. </b> "
 aliases:
   - "/en/5-workshop/5.11-section/"
+  - "/en/5-workshop/5.12-cloudwatch-and-sns/"
 ---
 
 With the infrastructure (**RDS `5.5`**, **SQS `5.6`**, **EC2 & EBS `5.9`**) and application services (**API & Worker `5.10`**) running, we now configure the proactive monitoring and alerting stack per [`docs/runbooks/cloudwatch.md`](https://github.com/flwndyy/new-ai-exam-maker/blob/27c2ce71d8734176ac7d836255caf5087e4d9825/docs/runbooks/cloudwatch.md) (budgeted at **\$1.50/month** or **\$3.00/2 months** in the project specification section 6 for logs, metrics, and alarms): an SNS Topic (`exammaker-dev-alerts`), a 7-day CloudWatch Log Group (`/exammaker/dev/app`) with 4 **Serilog**-aligned Metric Filters, and **10/10 Standard CloudWatch Alarms**.

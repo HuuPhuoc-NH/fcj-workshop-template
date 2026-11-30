@@ -5,6 +5,8 @@ chapter: false
 pre: " <b> 5.10. </b> "
 aliases:
   - "/en/5-workshop/5.10-section/"
+  - "/en/5-workshop/5.10-domain-s3-delivery/"
+  - "/en/5-workshop/5.11-github-oidc-cicd/"
 ---
 
 With **GitHub OIDC & the 2 S3 Artifact Buckets (`5.4`)**, **RDS (`5.5`)**, **SQS (`5.6`)**, **Cognito (`5.7`)**, **SSM Parameter Store (`5.8`)**, and the **online EC2 SSM runtime (`5.9`)** ready, this section (consolidating domain and HTTPS, GitHub OIDC, frontend deployment, and backend deployment) configures Let's Encrypt HTTPS via **Certbot & Nginx** for `app.<your-domain>`, installs the 2 **systemd** services (`exammaker-api` & `exammaker-worker`), executes the **GitHub Actions CI/CD** workflows (including the **EF Core Migration Bundle** & **Catalog Seed**), and runs the **First Admin Bootstrap** CLI tool.

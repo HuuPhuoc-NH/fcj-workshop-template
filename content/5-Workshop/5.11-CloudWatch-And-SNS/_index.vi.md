@@ -5,6 +5,7 @@ chapter : false
 pre : " <b> 5.11. </b> "
 aliases:
   - "/vi/5-workshop/5.11-section/"
+  - "/vi/5-workshop/5.12-cloudwatch-and-sns/"
 ---
 
 Sau khi các tài nguyên hạ tầng (**RDS `5.5`**, **SQS `5.6`**, **EC2 & EBS `5.9`**) và ứng dụng (**API & Worker `5.10`**) đã đi vào hoạt động, trong phần này chúng ta thiết lập hệ thống giám sát và cảnh báo chủ động theo [`docs/runbooks/cloudwatch.md`](https://github.com/flwndyy/new-ai-exam-maker/blob/27c2ce71d8734176ac7d836255caf5087e4d9825/docs/runbooks/cloudwatch.md) (dự trù **\$1.50/tháng** hay **\$3.00/2 tháng** trong bảng dự toán đặc tả dự án mục 6 cho log, metric và alarm): gồm SNS Topic `exammaker-dev-alerts`, CloudWatch Log Group `/exammaker/dev/app` lưu 7 ngày kèm 4 Metric Filters khớp định dạng log **Serilog**, và đúng **10/10 Standard CloudWatch Alarms**.

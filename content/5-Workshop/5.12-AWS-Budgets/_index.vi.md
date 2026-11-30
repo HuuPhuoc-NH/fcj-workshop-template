@@ -5,6 +5,7 @@ chapter : false
 pre : " <b> 5.12. </b> "
 aliases:
   - "/vi/5-workshop/5.12-section/"
+  - "/vi/5-workshop/5.13-aws-budgets/"
 ---
 
 Ở bước cấu hình AWS cuối cùng (`5.12`), chúng ta thiết lập hàng rào quản trị tài chính **AWS Budgets** (`exammaker-200usd-budget`) theo chu kỳ quý với định mức cố định **\$200.00/Quý**, đo lường trực tiếp trên `Unblended costs` kèm **4 ngưỡng cảnh báo tự động** qua email để kiểm soát chặt chẽ chi phí của toàn bộ các dịch vụ đã triển khai từ `5.3` đến `5.11`.

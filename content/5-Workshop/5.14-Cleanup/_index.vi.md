@@ -6,6 +6,8 @@ pre : " <b> 5.14. </b> "
 aliases:
   - "/vi/5-workshop/5.14-section/"
   - "/vi/5-workshop/5.16-section/"
+  - "/vi/5-workshop/5.15-cleanup/"
+  - "/vi/5-workshop/5.16-cleanup/"
 ---
 
 Tài liệu hướng dẫn quy trình giải phóng toàn bộ tài nguyên hạ tầng của dự án **AI Exam Maker** (đã khởi tạo từ **Mục 5.3 đến Mục 5.12**) tại region **`ap-southeast-1` (Singapore)** sau khi hoàn tất demo và đánh giá dự án, đảm bảo không phát sinh bất kỳ chi phí ngầm nào ngoài ý muốn.

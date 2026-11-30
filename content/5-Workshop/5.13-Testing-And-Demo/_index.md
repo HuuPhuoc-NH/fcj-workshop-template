@@ -6,6 +6,7 @@ pre : " <b> 5.13. </b> "
 aliases:
   - "/en/5-workshop/5.13-section/"
   - "/en/5-workshop/5.13-testing-and-demo/"
+  - "/en/5-workshop/5.14-testing-and-demo/"
 slug: "5.13-operational-evidence"
 url: "/en/5-workshop/5.13-operational-evidence/"
 ---

@@ -6,6 +6,8 @@ pre : " <b> 5.14. </b> "
 aliases:
   - "/en/5-workshop/5.14-section/"
   - "/en/5-workshop/5.16-section/"
+  - "/en/5-workshop/5.15-cleanup/"
+  - "/en/5-workshop/5.16-cleanup/"
 ---
 
 This guide covers the complete teardown procedure for all **AI Exam Maker** infrastructure resources (provisioned across **Sections 5.3 through 5.12**) in the **`ap-southeast-1` (Singapore)** region after completing the demo and project evaluation, ensuring zero unexpected background charges.
