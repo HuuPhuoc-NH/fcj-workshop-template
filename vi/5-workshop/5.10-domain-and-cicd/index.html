@@ -1,0 +1,584 @@
+<!doctype html><html lang=vi class="js csstransforms3d"><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name=generator content="Hugo 0.134.3"><meta name=description content><meta name=author content="thienlh@thienlu.com"><link rel=icon href=/fcj-workshop-template/images/favicon.png type=image/png><title>Kiến trúc Phân phối Domain HTTPS (Nginx) & Pipeline CI/CD :: Báo cáo thực tập</title>
+<link href=/fcj-workshop-template/css/nucleus.css?1796056127 rel=stylesheet><link href=/fcj-workshop-template/css/fontawesome-all.min.css?1796056127 rel=stylesheet><link href=/fcj-workshop-template/css/hybrid.css?1796056127 rel=stylesheet><link href=/fcj-workshop-template/css/featherlight.min.css?1796056127 rel=stylesheet><link href=/fcj-workshop-template/css/perfect-scrollbar.min.css?1796056127 rel=stylesheet><link href=/fcj-workshop-template/css/auto-complete.css?1796056127 rel=stylesheet><link href=/fcj-workshop-template/css/atom-one-dark-reasonable.css?1796056127 rel=stylesheet><link href=/fcj-workshop-template/css/theme.css?1796056127 rel=stylesheet><link href=/fcj-workshop-template/css/hugo-theme.css?1796056127 rel=stylesheet><link href=/fcj-workshop-template/css/theme-workshop.css?1796056127 rel=stylesheet><script src=/fcj-workshop-template/js/jquery-3.3.1.min.js?1796056127></script><style>:root #header+#content>#left>#rlblock_left{display:none!important}</style></head><body data-url=/fcj-workshop-template/vi/5-workshop/5.10-domain-and-cicd/><nav id=sidebar class=showVisitedLinks><div id=header-wrapper><div id=header><a id=logo href=/><svg id="Layer_1" data-name="Layer 1" viewBox="0 0 60 30" width="30%"><defs><style>.cls-1{fill:#fff}.cls-2{fill:#fff;fill-rule:evenodd}</style></defs><title>AWS-Logo_White-Color</title><path class="cls-1" d="M14.09 10.85a4.7 4.7.0 00.19 1.48 7.73 7.73.0 00.54 1.19.77.77.0 01.12.38.64.64.0 01-.32.49l-1 .7a.83.83.0 01-.44.15.69.69.0 01-.49-.23 3.8 3.8.0 01-.6-.77q-.25-.42-.51-1a6.14 6.14.0 01-4.89 2.3 4.54 4.54.0 01-3.32-1.19 4.27 4.27.0 01-1.22-3.2 4.28 4.28.0 011.46-3.4A6.06 6.06.0 017.69 6.46a12.47 12.47.0 011.76.13q.92.13 1.91.36V5.73a3.65 3.65.0 00-.79-2.66A3.81 3.81.0 007.86 2.3a7.71 7.71.0 00-1.79.22 12.78 12.78.0 00-1.79.57 4.55 4.55.0 01-.58.22h-.26q-.35.0-.35-.52V2a1.09 1.09.0 01.12-.58 1.2 1.2.0 01.47-.35A10.88 10.88.0 015.77.32 10.19 10.19.0 018.36.0a6 6 0 014.35 1.35 5.49 5.49.0 011.38 4.09zM7.34 13.38a5.36 5.36.0 001.72-.31A3.63 3.63.0 0010.63 12 2.62 2.62.0 0011.19 11a5.63 5.63.0 00.16-1.44v-.7a14.35 14.35.0 00-1.53-.28 12.37 12.37.0 00-1.56-.1 3.84 3.84.0 00-2.47.67A2.34 2.34.0 005 11a2.35 2.35.0 00.61 1.76A2.4 2.4.0 007.34 13.38zm13.35 1.8a1 1 0 01-.64-.16 1.3 1.3.0 01-.35-.65L15.81 1.51a3 3 0 01-.15-.67.36.36.0 01.41-.41H17.7a1 1 0 01.65.16 1.4 1.4.0 01.33.65l2.79 11 2.59-11A1.17 1.17.0 0124.39.6a1.1 1.1.0 01.67-.16H26.4a1.1 1.1.0 01.67.16 1.17 1.17.0 01.32.65L30 12.39 32.88 1.25A1.39 1.39.0 0133.22.6a1 1 0 01.65-.16h1.54a.36.36.0 01.41.41 1.36 1.36.0 010 .26 3.64 3.64.0 01-.12.41l-4 12.86a1.3 1.3.0 01-.35.65 1 1 0 01-.64.16H29.25a1 1 0 01-.67-.17 1.26 1.26.0 01-.32-.67L25.67 3.64l-2.56 10.7a1.26 1.26.0 01-.32.67 1 1 0 01-.67.17zm21.36.44a11.28 11.28.0 01-2.56-.29 7.44 7.44.0 01-1.92-.67 1 1 0 01-.61-.93v-.84q0-.52.38-.52a.9.9.0 01.31.06l.42.17a8.77 8.77.0 001.83.58 9.78 9.78.0 002 .2 4.48 4.48.0 002.43-.55 1.76 1.76.0 00.86-1.57 1.61 1.61.0 00-.45-1.16A4.29 4.29.0 0043 9.22l-2.41-.76A5.15 5.15.0 0138 6.78a3.94 3.94.0 01-.83-2.41 3.7 3.7.0 01.45-1.85 4.47 4.47.0 011.19-1.37 5.27 5.27.0 011.7-.86A7.4 7.4.0 0142.6.0a8.87 8.87.0 011.12.07q.57.07 1.08.19t.95.26a4.27 4.27.0 01.7.29 1.59 1.59.0 01.49.41.94.94.0 01.15.55v.79q0 .52-.38.52a1.76 1.76.0 01-.64-.2 7.74 7.74.0 00-3.2-.64 4.37 4.37.0 00-2.21.47 1.6 1.6.0 00-.79 1.48 1.58 1.58.0 00.49 1.18 4.94 4.94.0 001.83.92L44.55 7a5.08 5.08.0 012.57 1.6A3.76 3.76.0 0147.9 11a4.21 4.21.0 01-.44 1.93 4.4 4.4.0 01-1.21 1.47 5.43 5.43.0 01-1.85.93A8.25 8.25.0 0142.05 15.62z"/><path class="cls-2" d="M45.19 23.81C39.72 27.85 31.78 30 25 30A36.64 36.64.0 01.22 20.57c-.51-.46-.06-1.09.56-.74A49.78 49.78.0 0025.53 26.4 49.23 49.23.0 0044.4 22.53C45.32 22.14 46.1 23.14 45.19 23.81z"/><path class="cls-2" d="M47.47 21.21c-.7-.9-4.63-.42-6.39-.21-.53.06-.62-.4-.14-.74 3.13-2.2 8.27-1.57 8.86-.83s-.16 5.89-3.09 8.35c-.45.38-.88.18-.68-.32C46.69 25.8 48.17 22.11 47.47 21.21z"/></svg></a></div><div class=searchbox><label for=search-by><i class="fas fa-search"></i></label>
+<input data-search-input id=search-by type=search placeholder=Search...>
+<span data-search-clear><i class="fas fa-times"></i></span></div><script type=text/javascript src=/fcj-workshop-template/js/lunr.min.js?1796056127></script><script type=text/javascript src=/fcj-workshop-template/js/auto-complete.js?1796056127></script><script type=text/javascript>var baseurl="https://huuphuoc-nh.github.io/fcj-workshop-template//vi"</script><script type=text/javascript src=/fcj-workshop-template/js/search.js?1796056127></script></div><div class=highlightable><ul class=topics><li data-nav-id=/fcj-workshop-template/vi/1-worklog/ title=Worklog class=dd-item><a href=/fcj-workshop-template/vi/1-worklog/><b>1. </b>Worklog
+<i class="fas fa-check read-icon"></i></a><ul><li data-nav-id=/fcj-workshop-template/vi/1-worklog/1.1-week1/ title="Worklog Tuần 1" class=dd-item><a href=/fcj-workshop-template/vi/1-worklog/1.1-week1/><b>1.1. </b>Worklog Tuần 1
+<i class="fas fa-check read-icon"></i></a></li><li data-nav-id=/fcj-workshop-template/vi/1-worklog/1.2-week2/ title="Worklog Tuần 2" class=dd-item><a href=/fcj-workshop-template/vi/1-worklog/1.2-week2/><b>1.2. </b>Worklog Tuần 2
+<i class="fas fa-check read-icon"></i></a></li><li data-nav-id=/fcj-workshop-template/vi/1-worklog/1.3-week3/ title="Worklog Tuần 3" class=dd-item><a href=/fcj-workshop-template/vi/1-worklog/1.3-week3/><b>1.3. </b>Worklog Tuần 3
+<i class="fas fa-check read-icon"></i></a></li><li data-nav-id=/fcj-workshop-template/vi/1-worklog/1.4-week4/ title="Worklog Tuần 4" class=dd-item><a href=/fcj-workshop-template/vi/1-worklog/1.4-week4/><b>1.4. </b>Worklog Tuần 4
+<i class="fas fa-check read-icon"></i></a></li><li data-nav-id=/fcj-workshop-template/vi/1-worklog/1.5-week5/ title="Worklog Tuần 5" class=dd-item><a href=/fcj-workshop-template/vi/1-worklog/1.5-week5/><b>1.5. </b>Worklog Tuần 5
+<i class="fas fa-check read-icon"></i></a></li><li data-nav-id=/fcj-workshop-template/vi/1-worklog/1.6-week6/ title="Worklog Tuần 6" class=dd-item><a href=/fcj-workshop-template/vi/1-worklog/1.6-week6/><b>1.6. </b>Worklog Tuần 6
+<i class="fas fa-check read-icon"></i></a></li><li data-nav-id=/fcj-workshop-template/vi/1-worklog/1.7-week7/ title="Worklog Tuần 7" class=dd-item><a href=/fcj-workshop-template/vi/1-worklog/1.7-week7/><b>1.7. </b>Worklog Tuần 7
+<i class="fas fa-check read-icon"></i></a></li><li data-nav-id=/fcj-workshop-template/vi/1-worklog/1.8-week8/ title="Worklog Tuần 8" class=dd-item><a href=/fcj-workshop-template/vi/1-worklog/1.8-week8/><b>1.8. </b>Worklog Tuần 8
+<i class="fas fa-check read-icon"></i></a></li><li data-nav-id=/fcj-workshop-template/vi/1-worklog/1.9-week9/ title="Worklog Tuần 9" class=dd-item><a href=/fcj-workshop-template/vi/1-worklog/1.9-week9/><b>1.9. </b>Worklog Tuần 9
+<i class="fas fa-check read-icon"></i></a></li><li data-nav-id=/fcj-workshop-template/vi/1-worklog/1.10-week10/ title="Worklog Tuần 10" class=dd-item><a href=/fcj-workshop-template/vi/1-worklog/1.10-week10/><b>1.10. </b>Worklog Tuần 10
+<i class="fas fa-check read-icon"></i></a></li><li data-nav-id=/fcj-workshop-template/vi/1-worklog/1.11-week11/ title="Worklog Tuần 11" class=dd-item><a href=/fcj-workshop-template/vi/1-worklog/1.11-week11/><b>1.11. </b>Worklog Tuần 11
+<i class="fas fa-check read-icon"></i></a></li><li data-nav-id=/fcj-workshop-template/vi/1-worklog/1.12-week12/ title="Worklog Tuần 12" class=dd-item><a href=/fcj-workshop-template/vi/1-worklog/1.12-week12/><b>1.12. </b>Worklog Tuần 12
+<i class="fas fa-check read-icon"></i></a></li></ul></li><li data-nav-id=/fcj-workshop-template/vi/2-proposal/ title="Bản đề xuất" class=dd-item><a href=/fcj-workshop-template/vi/2-proposal/><b>2. </b>Bản đề xuất
+<i class="fas fa-check read-icon"></i></a></li><li data-nav-id=/fcj-workshop-template/vi/3-blogsposted/ title="Các bài blogs đã đăng" class=dd-item><a href=/fcj-workshop-template/vi/3-blogsposted/><b>3. </b>Các bài blogs đã đăng
+<i class="fas fa-check read-icon"></i></a><ul><li data-nav-id=/fcj-workshop-template/vi/3-blogsposted/3.1-blog1/ title="Giới thiệu AWS Continuum cho Code Vulnerabilities" class=dd-item><a href=/fcj-workshop-template/vi/3-blogsposted/3.1-blog1/><b>3.1. </b>Giới thiệu AWS Continuum cho Code Vulnerabilities
+<i class="fas fa-check read-icon"></i></a></li><li data-nav-id=/fcj-workshop-template/vi/3-blogsposted/3.2-blog2/ title="Blog 2: CloudFront Fallback với S3, SSM và EC2" class=dd-item><a href=/fcj-workshop-template/vi/3-blogsposted/3.2-blog2/><b>3.2. </b>Blog 2: CloudFront Fallback với S3, SSM và EC2
+<i class="fas fa-check read-icon"></i></a></li><li data-nav-id=/fcj-workshop-template/vi/3-blogsposted/3.3-blog2/ title="Blog 3: Introducing AI Exam Maker" class=dd-item><a href=/fcj-workshop-template/vi/3-blogsposted/3.3-blog2/><b>3.3. </b>Blog 3: Introducing AI Exam Maker
+<i class="fas fa-check read-icon"></i></a></li></ul></li><li data-nav-id=/fcj-workshop-template/vi/4-eventparticipated/ title="Các events đã tham gia" class=dd-item><a href=/fcj-workshop-template/vi/4-eventparticipated/><b>4. </b>Các events đã tham gia
+<i class="fas fa-check read-icon"></i></a><ul><li data-nav-id=/fcj-workshop-template/vi/4-eventparticipated/4.1-event1/ title="Event 1" class=dd-item><a href=/fcj-workshop-template/vi/4-eventparticipated/4.1-event1/><b>4.1. </b>Event 1
+<i class="fas fa-check read-icon"></i></a></li><li data-nav-id=/fcj-workshop-template/vi/4-eventparticipated/4.2-event2/ title="Event 2" class=dd-item><a href=/fcj-workshop-template/vi/4-eventparticipated/4.2-event2/><b>4.2. </b>Event 2
+<i class="fas fa-check read-icon"></i></a></li><li data-nav-id=/fcj-workshop-template/vi/4-eventparticipated/4.3-event3/ title="Event 3" class=dd-item><a href=/fcj-workshop-template/vi/4-eventparticipated/4.3-event3/><b>4.3. </b>Event 3
+<i class="fas fa-check read-icon"></i></a></li></ul></li><li data-nav-id=/fcj-workshop-template/vi/5-workshop/ title="Workshop: Triển khai Hạ tầng AWS cho Hệ thống AI Exam Maker" class="dd-item
+parent"><a href=/fcj-workshop-template/vi/5-workshop/><b>5. </b>Workshop
+<i class="fas fa-check read-icon"></i></a><ul><li data-nav-id=/fcj-workshop-template/vi/5-workshop/5.1-workshop-overview/ title="Tổng quan, Kiến trúc & Chi phí" class=dd-item><a href=/fcj-workshop-template/vi/5-workshop/5.1-workshop-overview/><b>5.1. </b>Tổng quan, Kiến trúc & Chi phí
+<i class="fas fa-check read-icon"></i></a></li><li data-nav-id=/fcj-workshop-template/vi/5-workshop/5.2-prerequisites/ title="Điều kiện tiên quyết" class=dd-item><a href=/fcj-workshop-template/vi/5-workshop/5.2-prerequisites/><b>5.2. </b>Điều kiện tiên quyết
+<i class="fas fa-check read-icon"></i></a></li><li data-nav-id=/fcj-workshop-template/vi/5-workshop/5.3-foundation-network/ title="Thiết lập Mạng nền tảng VPC, Subnets, Route Tables & Security Groups" class=dd-item><a href=/fcj-workshop-template/vi/5-workshop/5.3-foundation-network/><b>5.3. </b>Thiết lập Mạng nền tảng VPC, Subnets, Route Tables & Security Groups
+<i class="fas fa-check read-icon"></i></a></li><li data-nav-id=/fcj-workshop-template/vi/5-workshop/5.4-iam-and-s3/ title="Thiết lập IAM Roles, GitHub OIDC & S3 Artifact Buckets" class=dd-item><a href=/fcj-workshop-template/vi/5-workshop/5.4-iam-and-s3/><b>5.4. </b>Thiết lập IAM Roles, GitHub OIDC & S3 Artifact Buckets
+<i class="fas fa-check read-icon"></i></a></li><li data-nav-id=/fcj-workshop-template/vi/5-workshop/5.5-rds-postgresql/ title="Thiết lập Cơ sở dữ liệu Amazon RDS PostgreSQL 16" class=dd-item><a href=/fcj-workshop-template/vi/5-workshop/5.5-rds-postgresql/><b>5.5. </b>Thiết lập Cơ sở dữ liệu Amazon RDS PostgreSQL 16
+<i class="fas fa-check read-icon"></i></a></li><li data-nav-id=/fcj-workshop-template/vi/5-workshop/5.6-sqs-and-dlq/ title="Thiết lập Hàng đợi Amazon SQS & Dead-Letter Queue" class=dd-item><a href=/fcj-workshop-template/vi/5-workshop/5.6-sqs-and-dlq/><b>5.6. </b>Thiết lập Hàng đợi Amazon SQS & Dead-Letter Queue
+<i class="fas fa-check read-icon"></i></a></li><li data-nav-id=/fcj-workshop-template/vi/5-workshop/5.7-cognito/ title="Thiết lập Định danh Amazon Cognito, SPA PKCE & Phân quyền RBAC" class=dd-item><a href=/fcj-workshop-template/vi/5-workshop/5.7-cognito/><b>5.7. </b>Thiết lập Định danh Amazon Cognito, SPA PKCE & Phân quyền RBAC
+<i class="fas fa-check read-icon"></i></a></li><li data-nav-id=/fcj-workshop-template/vi/5-workshop/5.8-ssm-parameter-store/ title="Quản trị Cấu hình Tập trung với SSM Parameter Store" class=dd-item><a href=/fcj-workshop-template/vi/5-workshop/5.8-ssm-parameter-store/><b>5.8. </b>Quản trị Cấu hình Tập trung với SSM Parameter Store
+<i class="fas fa-check read-icon"></i></a></li><li data-nav-id=/fcj-workshop-template/vi/5-workshop/5.9-ec2-ssm-runtime/ title="Thiết lập Máy chủ EC2, EBS, Elastic IP & SSM Runtime" class=dd-item><a href=/fcj-workshop-template/vi/5-workshop/5.9-ec2-ssm-runtime/><b>5.9. </b>Thiết lập Máy chủ EC2, EBS, Elastic IP & SSM Runtime
+<i class="fas fa-check read-icon"></i></a></li><li data-nav-id=/fcj-workshop-template/vi/5-workshop/5.10-domain-and-cicd/ title="Kiến trúc Phân phối Domain HTTPS (Nginx) & Pipeline CI/CD" class="dd-item
+active"><a href=/fcj-workshop-template/vi/5-workshop/5.10-domain-and-cicd/><b>5.10. </b>Kiến trúc Phân phối Domain HTTPS (Nginx) & Pipeline CI/CD
+<i class="fas fa-check read-icon"></i></a></li><li data-nav-id=/fcj-workshop-template/vi/5-workshop/5.11-cloudwatch-and-sns/ title="Thiết lập Cảnh báo Amazon SNS & Giám sát CloudWatch" class=dd-item><a href=/fcj-workshop-template/vi/5-workshop/5.11-cloudwatch-and-sns/><b>5.11. </b>Thiết lập Cảnh báo Amazon SNS & Giám sát CloudWatch
+<i class="fas fa-check read-icon"></i></a></li><li data-nav-id=/fcj-workshop-template/vi/5-workshop/5.12-aws-budgets/ title="Kiểm soát Chi phí với AWS Budgets ($200/Quý)" class=dd-item><a href=/fcj-workshop-template/vi/5-workshop/5.12-aws-budgets/><b>5.12. </b>Kiểm soát Chi phí với AWS Budgets ($200/Quý)
+<i class="fas fa-check read-icon"></i></a></li><li data-nav-id=/fcj-workshop-template/vi/5-workshop/5.13-operational-evidence/ title="Kiểm thử, Đo lường & Minh chứng Vận hành" class=dd-item><a href=/fcj-workshop-template/vi/5-workshop/5.13-operational-evidence/><b>5.13. </b>Kiểm thử, Đo lường & Minh chứng Vận hành
+<i class="fas fa-check read-icon"></i></a></li><li data-nav-id=/fcj-workshop-template/vi/5-workshop/5.14-cleanup/ title="Dọn dẹp tài nguyên" class=dd-item><a href=/fcj-workshop-template/vi/5-workshop/5.14-cleanup/><b>5.14. </b>Dọn dẹp tài nguyên
+<i class="fas fa-check read-icon"></i></a></li></ul></li><li data-nav-id=/fcj-workshop-template/vi/6-self-evaluation/ title="Tự đánh giá" class=dd-item><a href=/fcj-workshop-template/vi/6-self-evaluation/><b>6. </b>Tự đánh giá
+<i class="fas fa-check read-icon"></i></a></li><li data-nav-id=/fcj-workshop-template/vi/7-feedback/ title="Chia sẻ, đóng góp ý kiến" class=dd-item><a href=/fcj-workshop-template/vi/7-feedback/><b>7. </b>Chia sẻ, đóng góp ý kiến
+<i class="fas fa-check read-icon"></i></a></li></ul><section id=shortcuts><h3>More</h3><ul><li><a class=padding href=http://awsstudygroup.com><i class='fab fa-aws'></i> AWS Study Group - Blog</a></li><li><a class=padding href=https://www.facebook.com/groups/awsstudygroupfcj><i class='fab fa-facebook'></i> AWS Study Group - Nhóm FB</a></li></ul></section><section id=prefooter><hr><ul><li><a class=padding><i class="fas fa-language fa-fw"></i><div class=select-style><select id=select-language onchange="location=this.value"><option id=en value=https://huuphuoc-nh.github.io/fcj-workshop-template/5-workshop/5.10-domain-and-cicd/>English</option><option id=vi value=https://huuphuoc-nh.github.io/fcj-workshop-template/vi/5-workshop/5.10-domain-and-cicd/ selected>Tiếng Việt</option></select><svg id="Capa_1" xmlns:xlink="http://www.w3.org/1999/xlink" width="255" height="255" viewBox="0 0 255 255" style="enable-background:new 0 0 255 255"><g><g id="arrow-drop-down"><polygon points="0,63.75 127.5,191.25 255,63.75"/></g></g></svg></div></a></li><li><a class=padding href=# data-clear-history-toggle><i class="fas fa-history fa-fw"></i> Clear History</a></li></ul></section><section id=footer><left><br><br><b>Last Updated</b><br><i><font color=orange>30-11-2026</font>
+</i></left><left><br><br><b>Team</b><br><i><a href=https://www.facebook.com/groups/660548818043427 style=color:orange>First Cloud AI Journey</a>
+</i></left><script async defer src=https://buttons.github.io/buttons.js></script></section></div></nav><section id=body><div id=overlay></div><div class="padding highlightable"><div><div id=top-bar><div id=breadcrumbs itemscope itemtype=http://data-vocabulary.org/Breadcrumb><span id=sidebar-toggle-span><a href=# id=sidebar-toggle data-sidebar-toggle><i class="fas fa-bars"></i>
+</a></span><span id=toc-menu><i class="fas fa-list-alt"></i></span>
+<span class=links><a href=/fcj-workshop-template/vi/>Báo cáo thực tập</a> > <a href=/fcj-workshop-template/vi/5-workshop/>Workshop: Triển khai Hạ tầng AWS cho Hệ thống AI Exam Maker</a> > Kiến trúc Phân phối Domain HTTPS (Nginx) & Pipeline CI/CD
+          
+      </span></div><div class=progress><div class=wrapper><nav id=TableOfContents><ul><li><ul><li><a href=#1-tổng-quan-kiến-trúc-phân-phối--cicd-đang-vận-hành>1. Tổng quan Kiến trúc Phân phối & CI/CD Đang Vận hành</a></li><li><a href=#2-cấu-hình-dns-xin-chứng-chỉ-lets-encrypt-certbot--nginx-https-trên-ec2>2. Cấu hình DNS, Xin Chứng chỉ Let&rsquo;s Encrypt (Certbot) & Nginx HTTPS trên EC2</a></li><li><a href=#3-thiết-lập-2-dịch-vụ-systemd-exammaker-api--exammaker-worker-trên-ec2>3. Thiết lập 2 Dịch vụ Systemd (<code>exammaker-api</code> & <code>exammaker-worker</code>) trên EC2</a></li><li><a href=#4-vận-hành-pipeline-github-actions-cicd-frontend--backend>4. Vận hành Pipeline GitHub Actions CI/CD (Frontend & Backend)</a></li><li><a href=#5-khởi-tạo-schema-dữ-liệu-danh-mục-catalog-seed--bootstrap-admin-đầu-tiên>5. Khởi tạo Schema, Dữ liệu Danh mục (Catalog Seed) & Bootstrap Admin Đầu tiên</a></li></ul></li></ul></nav></div></div></div></div><div id=head-tags></div><div id=body-inner><h1>Kiến trúc Phân phối Domain HTTPS (Nginx) & Pipeline CI/CD</h1><p>Sau khi đã có <strong>GitHub OIDC & 2 S3 Artifact Buckets (<code>5.4</code>)</strong>, <strong>RDS (<code>5.5</code>)</strong>, <strong>SQS (<code>5.6</code>)</strong>, <strong>Cognito (<code>5.7</code>)</strong>, <strong>SSM Parameter Store (<code>5.8</code>)</strong> và <strong>máy chủ EC2 <code>aem-exammaker-ec2</code> đã Online trên SSM (<code>5.9</code>)</strong>, trong phần này (hợp nhất tên miền và HTTPS, GitHub OIDC, triển khai frontend, triển khai backend) chúng ta thiết lập chứng chỉ HTTPS qua <strong>Certbot & Nginx</strong> cho tên miền <code>app.&lt;your-domain></code>, cài đặt 2 dịch vụ <strong>systemd</strong> (<code>exammaker-api</code> & <code>exammaker-worker</code>), thực thi pipeline <strong>GitHub Actions CI/CD</strong> (kèm <strong>EF Core Migration Bundle</strong> & <strong>Catalog Seed</strong>) và chạy công cụ <strong>Bootstrap Admin đầu tiên</strong>.</p><hr><h3 id=1-tổng-quan-kiến-trúc-phân-phối--cicd-đang-vận-hành>1. Tổng quan Kiến trúc Phân phối & CI/CD Đang Vận hành</h3><table><thead><tr><th style=text-align:left>Hạng mục</th><th style=text-align:left>Cấu hình thực tế đang chạy</th><th style=text-align:left>Minh chứng & Tài liệu Runbook</th></tr></thead><tbody><tr><td style=text-align:left><strong>Điểm vào HTTPS (Entry Point)</strong></td><td style=text-align:left><code>https://app.&lt;your-domain>/</code> trỏ DNS <code>A</code> về Elastic IP <code>&lt;ELASTIC_IP></code></td><td style=text-align:left>Nginx + Let&rsquo;s Encrypt (Certbot HTTP-01) trên <code>aem-exammaker-ec2</code> (<a href=https://github.com/flwndyy/new-ai-exam-maker/blob/27c2ce71d8734176ac7d836255caf5087e4d9825/docs/aws-o4-domain-https.md>Tài liệu triển khai</a>)</td></tr><tr><td style=text-align:left><strong>Kho lưu trữ gói cài đặt (S3)</strong></td><td style=text-align:left><code>aem-dev-frontend-artifacts-&lt;unique-suffix></code> & <code>aem-dev-backend-artifacts-&lt;unique-suffix></code></td><td style=text-align:left>2 S3 Buckets riêng tư tại <code>ap-southeast-1</code> (<a href=https://github.com/flwndyy/new-ai-exam-maker/blob/27c2ce71d8734176ac7d836255caf5087e4d9825/docs/aws-o7-frontend-cicd.md>Tài liệu triển khai</a>)</td></tr><tr><td style=text-align:left><strong>Tự động hóa CI/CD</strong></td><td style=text-align:left><code>GitHub Actions → S3 → SSM Run Command → EC2</code></td><td style=text-align:left>Xác thực OIDC qua <code>aem-github-frontend-deploy-role</code> & <code>aem-github-backend-deploy-role</code> (<a href=https://github.com/flwndyy/new-ai-exam-maker/blob/27c2ce71d8734176ac7d836255caf5087e4d9825/docs/aws-o6-github-oidc.md>Tài liệu triển khai</a>)</td></tr><tr><td style=text-align:left><strong>Migration, Seed & Rollback</strong></td><td style=text-align:left>Chạy <code>efbundle</code> trước khi trỏ symlink <code>current</code>; kiểm tra <code>/health</code></td><td style=text-align:left>Giữ tối đa <strong>5 bản release</strong> gần nhất trên EC2 để auto-rollback (<a href=https://github.com/flwndyy/new-ai-exam-maker/blob/27c2ce71d8734176ac7d836255caf5087e4d9825/docs/runbooks/cd-backend.md><code>docs/runbooks/cd-backend.md</code></a>)</td></tr><tr><td style=text-align:left><strong>Quyết định bỏ CloudFront</strong></td><td style=text-align:left>Không dùng CloudFront / ALB / Route 53 Hosted Zone</td><td style=text-align:left>Đã lược bỏ ngày 27/11/2026 để tối ưu ngân sách $200 và đơn giản hóa vận hành</td></tr></tbody></table><hr><h3 id=2-cấu-hình-dns-xin-chứng-chỉ-lets-encrypt-certbot--nginx-https-trên-ec2>2. Cấu hình DNS, Xin Chứng chỉ Let&rsquo;s Encrypt (Certbot) & Nginx HTTPS trên EC2</h3><h4 id=bước-1-trỏ-dns--cấp-chứng-chỉ-lets-encrypt-bằng-certbot-http-01>Bước 1: Trỏ DNS & Cấp chứng chỉ Let&rsquo;s Encrypt bằng Certbot HTTP-01</h4><ol><li>Tại nhà cung cấp tên miền, tạo bản ghi <code>A</code> cho <code>app.&lt;your-domain></code> trỏ về <code>&lt;ELASTIC_IP></code> và kiểm tra bằng <code>nslookup app.&lt;your-domain></code>.</li><li>Mở <strong>Systems Manager → Session Manager → Start session</strong> vào máy chủ <code>aem-exammaker-ec2</code>. Sau khi chạy bootstrap (<a href=https://github.com/flwndyy/new-ai-exam-maker/blob/27c2ce71d8734176ac7d836255caf5087e4d9825/infra/bootstrap/user-data.sh.example><code>infra/bootstrap/user-data.sh.example</code></a>) để cài Nginx và Certbot vào <code>/opt/certbot</code>, bật cấu hình HTTP-only phục vụ ACME challenge tại <code>/var/www/letsencrypt</code>, sau đó xin chứng chỉ Let&rsquo;s Encrypt và cài timer tự động gia hạn:</li></ol><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4><code class=language-bash data-lang=bash><span style=display:flex><span><span style=color:#75715e># 1. Xin chứng chỉ Let&#39;s Encrypt qua HTTP-01 challenge</span>
+</span></span><span style=display:flex><span>sudo certbot certonly --webroot -w /var/www/letsencrypt <span style=color:#ae81ff>\
+</span></span></span><span style=display:flex><span><span style=color:#ae81ff></span>  -d app.&lt;your-domain&gt; --email &lt;team-email&gt; --agree-tos --no-eff-email
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span><span style=color:#75715e># 2. Cài deploy hook (kiểm tra nginx -t trước khi reload) và systemd timer gia hạn tự động</span>
+</span></span><span style=display:flex><span>sudo install -o root -g root -m <span style=color:#ae81ff>0750</span> <span style=color:#ae81ff>\
+</span></span></span><span style=display:flex><span><span style=color:#ae81ff></span>  infra/certbot/renewal-hooks/deploy/10-reload-nginx.sh.example <span style=color:#ae81ff>\
+</span></span></span><span style=display:flex><span><span style=color:#ae81ff></span>  /etc/letsencrypt/renewal-hooks/deploy/10-reload-nginx.sh
+</span></span><span style=display:flex><span>sudo install -o root -g root -m <span style=color:#ae81ff>0644</span> infra/systemd/certbot-renew.service.example <span style=color:#ae81ff>\
+</span></span></span><span style=display:flex><span><span style=color:#ae81ff></span>  /etc/systemd/system/certbot-renew.service
+</span></span><span style=display:flex><span>sudo install -o root -g root -m <span style=color:#ae81ff>0644</span> infra/systemd/certbot-renew.timer.example <span style=color:#ae81ff>\
+</span></span></span><span style=display:flex><span><span style=color:#ae81ff></span>  /etc/systemd/system/certbot-renew.timer
+</span></span><span style=display:flex><span>sudo systemctl daemon-reload
+</span></span><span style=display:flex><span>sudo systemctl enable --now certbot-renew.timer
+</span></span></code></pre></div><h4 id=bước-2-cài-đặt-cấu-hình-nginx-https-etcnginxconfdexammakerconf>Bước 2: Cài đặt Cấu hình Nginx HTTPS (<code>/etc/nginx/conf.d/exammaker.conf</code>)</h4><p>Chép mẫu <a href=https://github.com/flwndyy/new-ai-exam-maker/blob/27c2ce71d8734176ac7d836255caf5087e4d9825/infra/nginx/exammaker.conf.example><code>infra/nginx/exammaker.conf.example</code></a> vào <code>/etc/nginx/conf.d/exammaker.conf</code> (thay <code>app.example.invalid</code> bằng <code>app.&lt;your-domain></code>), tạo thư mục <code>/var/www/exammaker-frontend</code> rồi chạy <code>sudo nginx -t && sudo systemctl reload nginx</code>:</p><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4><code class=language-nginx data-lang=nginx><span style=display:flex><span><span style=color:#66d9ef>upstream</span> <span style=color:#e6db74>exammaker_api</span> {
+</span></span><span style=display:flex><span>    <span style=color:#f92672>server</span> 127.0.0.1:<span style=color:#ae81ff>5000</span>;
+</span></span><span style=display:flex><span>    <span style=color:#f92672>keepalive</span> <span style=color:#ae81ff>16</span>;
+</span></span><span style=display:flex><span>}
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span><span style=color:#66d9ef>server</span> {
+</span></span><span style=display:flex><span>    <span style=color:#f92672>listen</span> <span style=color:#ae81ff>80</span>;
+</span></span><span style=display:flex><span>    <span style=color:#f92672>listen</span> <span style=color:#e6db74>[::]:80</span>;
+</span></span><span style=display:flex><span>    <span style=color:#f92672>server_name</span> <span style=color:#e6db74>app.&lt;your-domain&gt;</span>;
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span>    <span style=color:#f92672>location</span> <span style=color:#e6db74>^~</span> <span style=color:#e6db74>/.well-known/acme-challenge/</span> {
+</span></span><span style=display:flex><span>        <span style=color:#f92672>root</span> <span style=color:#e6db74>/var/www/letsencrypt</span>;
+</span></span><span style=display:flex><span>        <span style=color:#f92672>try_files</span> $uri =<span style=color:#ae81ff>404</span>;
+</span></span><span style=display:flex><span>    }
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span>    <span style=color:#f92672>location</span> <span style=color:#e6db74>/</span> {
+</span></span><span style=display:flex><span>        <span style=color:#f92672>return</span> <span style=color:#ae81ff>301</span> <span style=color:#e6db74>https://</span>$host$request_uri;
+</span></span><span style=display:flex><span>    }
+</span></span><span style=display:flex><span>}
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span><span style=color:#66d9ef>server</span> {
+</span></span><span style=display:flex><span>    <span style=color:#f92672>listen</span> <span style=color:#ae81ff>443</span> <span style=color:#e6db74>ssl</span> <span style=color:#e6db74>http2</span>;
+</span></span><span style=display:flex><span>    <span style=color:#f92672>listen</span> <span style=color:#e6db74>[::]:443</span> <span style=color:#e6db74>ssl</span> <span style=color:#e6db74>http2</span>;
+</span></span><span style=display:flex><span>    <span style=color:#f92672>server_name</span> <span style=color:#e6db74>app.&lt;your-domain&gt;</span>;
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span>    <span style=color:#f92672>ssl_certificate</span> <span style=color:#e6db74>/etc/letsencrypt/live/app.&lt;your-domain&gt;/fullchain.pem</span>;
+</span></span><span style=display:flex><span>    <span style=color:#f92672>ssl_certificate_key</span> <span style=color:#e6db74>/etc/letsencrypt/live/app.&lt;your-domain&gt;/privkey.pem</span>;
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span>    <span style=color:#f92672>add_header</span> <span style=color:#e6db74>Strict-Transport-Security</span> <span style=color:#e6db74>&#34;max-age=31536000&#34;</span> <span style=color:#e6db74>always</span>;
+</span></span><span style=display:flex><span>    <span style=color:#f92672>add_header</span> <span style=color:#e6db74>X-Content-Type-Options</span> <span style=color:#e6db74>&#34;nosniff&#34;</span> <span style=color:#e6db74>always</span>;
+</span></span><span style=display:flex><span>    <span style=color:#f92672>add_header</span> <span style=color:#e6db74>Referrer-Policy</span> <span style=color:#e6db74>&#34;strict-origin-when-cross-origin&#34;</span> <span style=color:#e6db74>always</span>;
+</span></span><span style=display:flex><span>    <span style=color:#f92672>add_header</span> <span style=color:#e6db74>Content-Security-Policy</span> <span style=color:#e6db74>&#34;frame-ancestors</span> <span style=color:#e6db74>&#39;none&#39;&#34;</span> <span style=color:#e6db74>always</span>;
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span>    <span style=color:#f92672>root</span> <span style=color:#e6db74>/var/www/exammaker-frontend/current</span>;
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span>    <span style=color:#f92672>location</span> <span style=color:#e6db74>/api/</span> {
+</span></span><span style=display:flex><span>        <span style=color:#f92672>proxy_pass</span> <span style=color:#e6db74>http://exammaker_api</span>;
+</span></span><span style=display:flex><span>        <span style=color:#f92672>proxy_http_version</span> <span style=color:#ae81ff>1</span><span style=color:#e6db74>.1</span>;
+</span></span><span style=display:flex><span>        <span style=color:#f92672>proxy_set_header</span> <span style=color:#e6db74>Connection</span> <span style=color:#e6db74>&#34;&#34;</span>;
+</span></span><span style=display:flex><span>        <span style=color:#f92672>proxy_set_header</span> <span style=color:#e6db74>Host</span> $host;
+</span></span><span style=display:flex><span>        <span style=color:#75715e># Ghi đè (không nối thêm) để client không giả mạo được X-Forwarded-For
+</span></span></span><span style=display:flex><span><span style=color:#75715e></span>        <span style=color:#f92672>proxy_set_header</span> <span style=color:#e6db74>X-Forwarded-For</span> $remote_addr;
+</span></span><span style=display:flex><span>        <span style=color:#f92672>proxy_set_header</span> <span style=color:#e6db74>X-Forwarded-Proto</span> $scheme;
+</span></span><span style=display:flex><span>        <span style=color:#f92672>add_header</span> <span style=color:#e6db74>Cache-Control</span> <span style=color:#e6db74>&#34;no-store&#34;</span> <span style=color:#e6db74>always</span>;
+</span></span><span style=display:flex><span>        <span style=color:#f92672>add_header</span> <span style=color:#e6db74>Strict-Transport-Security</span> <span style=color:#e6db74>&#34;max-age=31536000&#34;</span> <span style=color:#e6db74>always</span>;
+</span></span><span style=display:flex><span>        <span style=color:#f92672>add_header</span> <span style=color:#e6db74>X-Content-Type-Options</span> <span style=color:#e6db74>&#34;nosniff&#34;</span> <span style=color:#e6db74>always</span>;
+</span></span><span style=display:flex><span>    }
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span>    <span style=color:#f92672>location</span> <span style=color:#e6db74>^~</span> <span style=color:#e6db74>/_next/static/</span> {
+</span></span><span style=display:flex><span>        <span style=color:#f92672>add_header</span> <span style=color:#e6db74>Cache-Control</span> <span style=color:#e6db74>&#34;public,</span> <span style=color:#e6db74>max-age=31536000,</span> <span style=color:#e6db74>immutable&#34;</span> <span style=color:#e6db74>always</span>;
+</span></span><span style=display:flex><span>        <span style=color:#f92672>add_header</span> <span style=color:#e6db74>Strict-Transport-Security</span> <span style=color:#e6db74>&#34;max-age=31536000&#34;</span> <span style=color:#e6db74>always</span>;
+</span></span><span style=display:flex><span>        <span style=color:#f92672>add_header</span> <span style=color:#e6db74>X-Content-Type-Options</span> <span style=color:#e6db74>&#34;nosniff&#34;</span> <span style=color:#e6db74>always</span>;
+</span></span><span style=display:flex><span>        <span style=color:#f92672>try_files</span> $uri =<span style=color:#ae81ff>404</span>;
+</span></span><span style=display:flex><span>    }
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span>    <span style=color:#f92672>location</span> <span style=color:#e6db74>/</span> {
+</span></span><span style=display:flex><span>        <span style=color:#f92672>add_header</span> <span style=color:#e6db74>Cache-Control</span> <span style=color:#e6db74>&#34;public,</span> <span style=color:#e6db74>max-age=60&#34;</span> <span style=color:#e6db74>always</span>;
+</span></span><span style=display:flex><span>        <span style=color:#f92672>add_header</span> <span style=color:#e6db74>Strict-Transport-Security</span> <span style=color:#e6db74>&#34;max-age=31536000&#34;</span> <span style=color:#e6db74>always</span>;
+</span></span><span style=display:flex><span>        <span style=color:#f92672>add_header</span> <span style=color:#e6db74>X-Content-Type-Options</span> <span style=color:#e6db74>&#34;nosniff&#34;</span> <span style=color:#e6db74>always</span>;
+</span></span><span style=display:flex><span>        <span style=color:#f92672>add_header</span> <span style=color:#e6db74>Referrer-Policy</span> <span style=color:#e6db74>&#34;strict-origin-when-cross-origin&#34;</span> <span style=color:#e6db74>always</span>;
+</span></span><span style=display:flex><span>        <span style=color:#f92672>add_header</span> <span style=color:#e6db74>Content-Security-Policy</span> <span style=color:#e6db74>&#34;frame-ancestors</span> <span style=color:#e6db74>&#39;none&#39;&#34;</span> <span style=color:#e6db74>always</span>;
+</span></span><span style=display:flex><span>        <span style=color:#f92672>try_files</span> $uri $uri/index.html $uri/ =<span style=color:#ae81ff>404</span>;
+</span></span><span style=display:flex><span>    }
+</span></span><span style=display:flex><span>}
+</span></span></code></pre></div><blockquote><p><strong>Lưu ý kiến trúc bảo mật đường dẫn:</strong></p><ul><li>Nginx giữ nguyên tiền tố <code>/api/</code> khi chuyển tiếp vào <code>127.0.0.1:5000</code> (các REST endpoints thực tế của ứng dụng nằm dưới <code>/api/v1/...</code>).</li><li>Endpoint kiểm tra sức khỏe nội bộ <code>/health</code> trên Kestrel (<code>http://127.0.0.1:5000/health</code>) <strong>chỉ mở ở loopback trên EC2</strong> cho script deploy/rollback kiểm tra, <strong>không mở ra Internet qua Nginx</strong> (đặc tả dự án mục 5.3).</li></ul></blockquote><hr><h3 id=3-thiết-lập-2-dịch-vụ-systemd-exammaker-api--exammaker-worker-trên-ec2>3. Thiết lập 2 Dịch vụ Systemd (<code>exammaker-api</code> & <code>exammaker-worker</code>) trên EC2</h3><p>Trên EC2 (<code>t4g.small</code>, 2 GiB RAM), API và Worker chạy dưới user hệ thống không đặc quyền <code>exammaker</code>, có khóa trần bộ nhớ (<code>MemoryMax=512M</code> cho API, <code>MemoryMax=1024M</code> cho Worker) và nạp cấu hình từ SSM Parameter Store thông qua biến môi trường <code>ParameterStore__Path=/exammaker/dev</code>:</p><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4><code class=language-bash data-lang=bash><span style=display:flex><span><span style=color:#75715e># Tạo file biến môi trường chỉ chứa đường dẫn prefix SSM (không chứa secret trên đĩa)</span>
+</span></span><span style=display:flex><span>printf <span style=color:#e6db74>&#39;ParameterStore__Path=/exammaker/dev\n&#39;</span> | sudo tee /etc/exammaker/api.env /etc/exammaker/worker.env &gt;/dev/null
+</span></span><span style=display:flex><span>sudo chmod <span style=color:#ae81ff>0640</span> /etc/exammaker/api.env /etc/exammaker/worker.env
+</span></span></code></pre></div><h4 id=a-etcsystemdsystemexammaker-apiservice-infrasystemdexammaker-apiserviceexamplehttpsgithubcomflwndyynew-ai-exam-makerblob27c2ce71d8734176ac7d836255caf5087e4d9825infrasystemdexammaker-apiserviceexample>A. <code>/etc/systemd/system/exammaker-api.service</code> (<a href=https://github.com/flwndyy/new-ai-exam-maker/blob/27c2ce71d8734176ac7d836255caf5087e4d9825/infra/systemd/exammaker-api.service.example><code>infra/systemd/exammaker-api.service.example</code></a>)</h4><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4><code class=language-ini data-lang=ini><span style=display:flex><span><span style=color:#66d9ef>[Unit]</span>
+</span></span><span style=display:flex><span><span style=color:#a6e22e>Description</span><span style=color:#f92672>=</span><span style=color:#e6db74>AI Exam Maker API</span>
+</span></span><span style=display:flex><span><span style=color:#a6e22e>After</span><span style=color:#f92672>=</span><span style=color:#e6db74>network-online.target</span>
+</span></span><span style=display:flex><span><span style=color:#a6e22e>Wants</span><span style=color:#f92672>=</span><span style=color:#e6db74>network-online.target</span>
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span><span style=color:#66d9ef>[Service]</span>
+</span></span><span style=display:flex><span><span style=color:#a6e22e>Type</span><span style=color:#f92672>=</span><span style=color:#e6db74>exec</span>
+</span></span><span style=display:flex><span><span style=color:#a6e22e>User</span><span style=color:#f92672>=</span><span style=color:#e6db74>exammaker</span>
+</span></span><span style=display:flex><span><span style=color:#a6e22e>Group</span><span style=color:#f92672>=</span><span style=color:#e6db74>exammaker</span>
+</span></span><span style=display:flex><span><span style=color:#a6e22e>WorkingDirectory</span><span style=color:#f92672>=</span><span style=color:#e6db74>/opt/exammaker/current</span>
+</span></span><span style=display:flex><span><span style=color:#a6e22e>EnvironmentFile</span><span style=color:#f92672>=</span><span style=color:#e6db74>/etc/exammaker/api.env</span>
+</span></span><span style=display:flex><span><span style=color:#a6e22e>ExecStart</span><span style=color:#f92672>=</span><span style=color:#e6db74>/opt/exammaker/current/ExamMaker.Api --urls http://127.0.0.1:5000</span>
+</span></span><span style=display:flex><span><span style=color:#a6e22e>Environment</span><span style=color:#f92672>=</span><span style=color:#e6db74>ASPNETCORE_ENVIRONMENT=Production</span>
+</span></span><span style=display:flex><span><span style=color:#a6e22e>Environment</span><span style=color:#f92672>=</span><span style=color:#e6db74>DOTNET_GCHeapHardLimit=0x18000000</span>
+</span></span><span style=display:flex><span><span style=color:#a6e22e>MemoryHigh</span><span style=color:#f92672>=</span><span style=color:#e6db74>384M</span>
+</span></span><span style=display:flex><span><span style=color:#a6e22e>MemoryMax</span><span style=color:#f92672>=</span><span style=color:#e6db74>512M</span>
+</span></span><span style=display:flex><span><span style=color:#a6e22e>Restart</span><span style=color:#f92672>=</span><span style=color:#e6db74>on-failure</span>
+</span></span><span style=display:flex><span><span style=color:#a6e22e>RestartSec</span><span style=color:#f92672>=</span><span style=color:#e6db74>5</span>
+</span></span><span style=display:flex><span><span style=color:#a6e22e>NoNewPrivileges</span><span style=color:#f92672>=</span><span style=color:#e6db74>true</span>
+</span></span><span style=display:flex><span><span style=color:#a6e22e>PrivateTmp</span><span style=color:#f92672>=</span><span style=color:#e6db74>true</span>
+</span></span><span style=display:flex><span><span style=color:#a6e22e>ProtectSystem</span><span style=color:#f92672>=</span><span style=color:#e6db74>strict</span>
+</span></span><span style=display:flex><span><span style=color:#a6e22e>ProtectHome</span><span style=color:#f92672>=</span><span style=color:#e6db74>true</span>
+</span></span><span style=display:flex><span><span style=color:#a6e22e>ReadWritePaths</span><span style=color:#f92672>=</span><span style=color:#e6db74>/opt/exammaker</span>
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span><span style=color:#66d9ef>[Install]</span>
+</span></span><span style=display:flex><span><span style=color:#a6e22e>WantedBy</span><span style=color:#f92672>=</span><span style=color:#e6db74>multi-user.target</span>
+</span></span></code></pre></div><h4 id=b-etcsystemdsystemexammaker-workerservice-infrasystemdexammaker-workerserviceexamplehttpsgithubcomflwndyynew-ai-exam-makerblob27c2ce71d8734176ac7d836255caf5087e4d9825infrasystemdexammaker-workerserviceexample>B. <code>/etc/systemd/system/exammaker-worker.service</code> (<a href=https://github.com/flwndyy/new-ai-exam-maker/blob/27c2ce71d8734176ac7d836255caf5087e4d9825/infra/systemd/exammaker-worker.service.example><code>infra/systemd/exammaker-worker.service.example</code></a>)</h4><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4><code class=language-ini data-lang=ini><span style=display:flex><span><span style=color:#66d9ef>[Unit]</span>
+</span></span><span style=display:flex><span><span style=color:#a6e22e>Description</span><span style=color:#f92672>=</span><span style=color:#e6db74>AI Exam Maker Worker</span>
+</span></span><span style=display:flex><span><span style=color:#a6e22e>After</span><span style=color:#f92672>=</span><span style=color:#e6db74>network-online.target</span>
+</span></span><span style=display:flex><span><span style=color:#a6e22e>Wants</span><span style=color:#f92672>=</span><span style=color:#e6db74>network-online.target</span>
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span><span style=color:#66d9ef>[Service]</span>
+</span></span><span style=display:flex><span><span style=color:#a6e22e>Type</span><span style=color:#f92672>=</span><span style=color:#e6db74>exec</span>
+</span></span><span style=display:flex><span><span style=color:#a6e22e>User</span><span style=color:#f92672>=</span><span style=color:#e6db74>exammaker</span>
+</span></span><span style=display:flex><span><span style=color:#a6e22e>Group</span><span style=color:#f92672>=</span><span style=color:#e6db74>exammaker</span>
+</span></span><span style=display:flex><span><span style=color:#a6e22e>WorkingDirectory</span><span style=color:#f92672>=</span><span style=color:#e6db74>/opt/exammaker/current</span>
+</span></span><span style=display:flex><span><span style=color:#a6e22e>EnvironmentFile</span><span style=color:#f92672>=</span><span style=color:#e6db74>/etc/exammaker/worker.env</span>
+</span></span><span style=display:flex><span><span style=color:#a6e22e>ExecStart</span><span style=color:#f92672>=</span><span style=color:#e6db74>/opt/exammaker/current/ExamMaker.Worker</span>
+</span></span><span style=display:flex><span><span style=color:#a6e22e>Environment</span><span style=color:#f92672>=</span><span style=color:#e6db74>DOTNET_GCHeapHardLimit=0x30000000</span>
+</span></span><span style=display:flex><span><span style=color:#a6e22e>MemoryHigh</span><span style=color:#f92672>=</span><span style=color:#e6db74>768M</span>
+</span></span><span style=display:flex><span><span style=color:#a6e22e>MemoryMax</span><span style=color:#f92672>=</span><span style=color:#e6db74>1024M</span>
+</span></span><span style=display:flex><span><span style=color:#a6e22e>Restart</span><span style=color:#f92672>=</span><span style=color:#e6db74>on-failure</span>
+</span></span><span style=display:flex><span><span style=color:#a6e22e>RestartSec</span><span style=color:#f92672>=</span><span style=color:#e6db74>5</span>
+</span></span><span style=display:flex><span><span style=color:#a6e22e>NoNewPrivileges</span><span style=color:#f92672>=</span><span style=color:#e6db74>true</span>
+</span></span><span style=display:flex><span><span style=color:#a6e22e>PrivateTmp</span><span style=color:#f92672>=</span><span style=color:#e6db74>true</span>
+</span></span><span style=display:flex><span><span style=color:#a6e22e>ProtectSystem</span><span style=color:#f92672>=</span><span style=color:#e6db74>strict</span>
+</span></span><span style=display:flex><span><span style=color:#a6e22e>ProtectHome</span><span style=color:#f92672>=</span><span style=color:#e6db74>true</span>
+</span></span><span style=display:flex><span><span style=color:#a6e22e>ReadWritePaths</span><span style=color:#f92672>=</span><span style=color:#e6db74>/opt/exammaker</span>
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span><span style=color:#66d9ef>[Install]</span>
+</span></span><span style=display:flex><span><span style=color:#a6e22e>WantedBy</span><span style=color:#f92672>=</span><span style=color:#e6db74>multi-user.target</span>
+</span></span></code></pre></div><hr><h3 id=4-vận-hành-pipeline-github-actions-cicd-frontend--backend>4. Vận hành Pipeline GitHub Actions CI/CD (Frontend & Backend)</h3><h4 id=a-workflow-triển-khai-frontend-githubworkflowsdeploy-frontendyml>A. Workflow Triển khai Frontend (<code>.github/workflows/deploy-frontend.yml</code>)</h4><p>Workflow <a href=https://github.com/flwndyy/new-ai-exam-maker/blob/27c2ce71d8734176ac7d836255caf5087e4d9825/.github/workflows/deploy-frontend.yml><code>deploy-frontend.yml</code></a> xác thực OIDC với role <code>aem-github-frontend-deploy-role</code>, build bản tĩnh Next.js (<code>out/</code>), chèn meta CSP hash, đóng gói kèm mã băm SHA-256, đẩy lên S3 và gọi SSM Run Command cập nhật symlink <code>/var/www/exammaker-frontend/current</code>:</p><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4><code class=language-yaml data-lang=yaml><span style=display:flex><span><span style=color:#f92672>name</span>: <span style=color:#ae81ff>Deploy frontend</span>
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span><span style=color:#f92672>on</span>:
+</span></span><span style=display:flex><span>  <span style=color:#f92672>push</span>:
+</span></span><span style=display:flex><span>    <span style=color:#f92672>branches</span>: [<span style=color:#ae81ff>main]</span>
+</span></span><span style=display:flex><span>    <span style=color:#f92672>paths</span>:
+</span></span><span style=display:flex><span>      - <span style=color:#e6db74>&#34;frontend/**&#34;</span>
+</span></span><span style=display:flex><span>      - <span style=color:#e6db74>&#34;docs/api/openapi.yaml&#34;</span>
+</span></span><span style=display:flex><span>      - <span style=color:#e6db74>&#34;.github/workflows/deploy-frontend.yml&#34;</span>
+</span></span><span style=display:flex><span>      - <span style=color:#e6db74>&#34;infra/deploy/deploy-frontend-on-ec2.sh&#34;</span>
+</span></span><span style=display:flex><span>      - <span style=color:#e6db74>&#34;infra/iam/**&#34;</span>
+</span></span><span style=display:flex><span>  <span style=color:#f92672>workflow_dispatch</span>:
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span><span style=color:#f92672>permissions</span>:
+</span></span><span style=display:flex><span>  <span style=color:#f92672>contents</span>: <span style=color:#ae81ff>read</span>
+</span></span><span style=display:flex><span>  <span style=color:#f92672>id-token</span>: <span style=color:#ae81ff>write</span>
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span><span style=color:#f92672>concurrency</span>:
+</span></span><span style=display:flex><span>  <span style=color:#f92672>group</span>: <span style=color:#ae81ff>deploy-frontend-main</span>
+</span></span><span style=display:flex><span>  <span style=color:#f92672>cancel-in-progress</span>: <span style=color:#66d9ef>false</span>
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span><span style=color:#f92672>env</span>:
+</span></span><span style=display:flex><span>  <span style=color:#f92672>AWS_REGION</span>: <span style=color:#ae81ff>ap-southeast-1</span>
+</span></span><span style=display:flex><span>  <span style=color:#f92672>AWS_ROLE_ARN</span>: <span style=color:#ae81ff>${{ vars.AWS_ROLE_ARN }}</span>
+</span></span><span style=display:flex><span>  <span style=color:#f92672>FRONTEND_BUCKET_NAME</span>: <span style=color:#ae81ff>${{ vars.FRONTEND_BUCKET_NAME }}</span>
+</span></span><span style=display:flex><span>  <span style=color:#f92672>EC2_INSTANCE_ID</span>: <span style=color:#ae81ff>${{ vars.EC2_INSTANCE_ID }}</span>
+</span></span><span style=display:flex><span>  <span style=color:#f92672>FRONTEND_PUBLIC_URL</span>: <span style=color:#ae81ff>${{ vars.FRONTEND_PUBLIC_URL }}</span>
+</span></span><span style=display:flex><span>  <span style=color:#f92672>NEXT_PUBLIC_COGNITO_DOMAIN</span>: <span style=color:#ae81ff>${{ vars.NEXT_PUBLIC_COGNITO_DOMAIN }}</span>
+</span></span><span style=display:flex><span>  <span style=color:#f92672>NEXT_PUBLIC_COGNITO_CLIENT_ID</span>: <span style=color:#ae81ff>${{ vars.NEXT_PUBLIC_COGNITO_CLIENT_ID }}</span>
+</span></span><span style=display:flex><span>  <span style=color:#75715e># Optional: school name printed on exam sheets ; unset omits the line.</span>
+</span></span><span style=display:flex><span>  <span style=color:#f92672>NEXT_PUBLIC_SCHOOL_NAME</span>: <span style=color:#ae81ff>${{ vars.NEXT_PUBLIC_SCHOOL_NAME }}</span>
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span><span style=color:#f92672>jobs</span>:
+</span></span><span style=display:flex><span>  <span style=color:#f92672>deploy</span>:
+</span></span><span style=display:flex><span>    <span style=color:#f92672>name</span>: <span style=color:#ae81ff>Deploy frontend</span>
+</span></span><span style=display:flex><span>    <span style=color:#f92672>if</span>: <span style=color:#ae81ff>github.ref == &#39;refs/heads/main&#39;</span>
+</span></span><span style=display:flex><span>    <span style=color:#f92672>runs-on</span>: <span style=color:#ae81ff>ubuntu-latest</span>
+</span></span><span style=display:flex><span>    <span style=color:#f92672>timeout-minutes</span>: <span style=color:#ae81ff>20</span>
+</span></span><span style=display:flex><span>    <span style=color:#f92672>defaults</span>:
+</span></span><span style=display:flex><span>      <span style=color:#f92672>run</span>:
+</span></span><span style=display:flex><span>        <span style=color:#f92672>working-directory</span>: <span style=color:#ae81ff>frontend</span>
+</span></span><span style=display:flex><span>    <span style=color:#f92672>steps</span>:
+</span></span><span style=display:flex><span>      - <span style=color:#f92672>name</span>: <span style=color:#ae81ff>Check out source</span>
+</span></span><span style=display:flex><span>        <span style=color:#f92672>uses</span>: <span style=color:#ae81ff>actions/checkout@11d5960a326750d5838078e36cf38b85af677262</span> <span style=color:#75715e># v4</span>
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span>      - <span style=color:#f92672>name</span>: <span style=color:#ae81ff>Set up Node.js</span>
+</span></span><span style=display:flex><span>        <span style=color:#f92672>uses</span>: <span style=color:#ae81ff>actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020</span> <span style=color:#75715e># v4</span>
+</span></span><span style=display:flex><span>        <span style=color:#f92672>with</span>:
+</span></span><span style=display:flex><span>          <span style=color:#f92672>node-version</span>: <span style=color:#e6db74>&#34;22&#34;</span>
+</span></span><span style=display:flex><span>          <span style=color:#f92672>cache</span>: <span style=color:#ae81ff>npm</span>
+</span></span><span style=display:flex><span>          <span style=color:#f92672>cache-dependency-path</span>: <span style=color:#ae81ff>frontend/package-lock.json</span>
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span>      - <span style=color:#f92672>name</span>: <span style=color:#ae81ff>Validate public build configuration</span>
+</span></span><span style=display:flex><span>        <span style=color:#f92672>run</span>: |<span style=color:#e6db74>
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>          [[ &#34;$NEXT_PUBLIC_COGNITO_DOMAIN&#34; == https://* ]] || {
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>            echo &#34;NEXT_PUBLIC_COGNITO_DOMAIN must start with https://&#34;
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>            exit 1
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>          }
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>          test -n &#34;$NEXT_PUBLIC_COGNITO_CLIENT_ID&#34;
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>          [[ &#34;$FRONTEND_BUCKET_NAME&#34; =~ ^[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]$ ]] || {
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>            echo &#34;FRONTEND_BUCKET_NAME is not a valid S3 bucket name&#34;
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>            exit 1
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>          }
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>          test -n &#34;$EC2_INSTANCE_ID&#34;
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>          [[ &#34;$FRONTEND_PUBLIC_URL&#34; =~ ^https://[A-Za-z0-9.-]+(/[^[:space:]]*)?$ ]] || {
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>            echo &#34;FRONTEND_PUBLIC_URL must be a simple HTTPS URL&#34;
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>            exit 1
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>          }
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>          test -n &#34;$AWS_ROLE_ARN&#34;</span>          
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span>      - <span style=color:#f92672>name</span>: <span style=color:#ae81ff>Install dependencies</span>
+</span></span><span style=display:flex><span>        <span style=color:#f92672>run</span>: <span style=color:#ae81ff>npm ci</span>
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span>      - <span style=color:#f92672>name</span>: <span style=color:#ae81ff>Build static frontend</span>
+</span></span><span style=display:flex><span>        <span style=color:#f92672>run</span>: <span style=color:#ae81ff>npm run build</span>
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span>      - <span style=color:#f92672>name</span>: <span style=color:#ae81ff>Save build artifact for rollback</span>
+</span></span><span style=display:flex><span>        <span style=color:#f92672>uses</span>: <span style=color:#ae81ff>actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02</span> <span style=color:#75715e># v4.6.2</span>
+</span></span><span style=display:flex><span>        <span style=color:#f92672>with</span>:
+</span></span><span style=display:flex><span>          <span style=color:#f92672>name</span>: <span style=color:#ae81ff>frontend-out-${{ github.sha }}</span>
+</span></span><span style=display:flex><span>          <span style=color:#f92672>path</span>: <span style=color:#ae81ff>frontend/out</span>
+</span></span><span style=display:flex><span>          <span style=color:#f92672>if-no-files-found</span>: <span style=color:#ae81ff>error</span>
+</span></span><span style=display:flex><span>          <span style=color:#f92672>overwrite</span>: <span style=color:#66d9ef>true</span>
+</span></span><span style=display:flex><span>          <span style=color:#f92672>retention-days</span>: <span style=color:#ae81ff>90</span>
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span>      - <span style=color:#f92672>name</span>: <span style=color:#ae81ff>Configure AWS credentials with OIDC</span>
+</span></span><span style=display:flex><span>        <span style=color:#f92672>uses</span>: <span style=color:#ae81ff>aws-actions/configure-aws-credentials@e3dd6a429d7300a6a4c196c26e071d42e0343502</span> <span style=color:#75715e># v4.0.2</span>
+</span></span><span style=display:flex><span>        <span style=color:#f92672>with</span>:
+</span></span><span style=display:flex><span>          <span style=color:#f92672>aws-region</span>: <span style=color:#ae81ff>${{ env.AWS_REGION }}</span>
+</span></span><span style=display:flex><span>          <span style=color:#f92672>role-to-assume</span>: <span style=color:#ae81ff>${{ vars.AWS_ROLE_ARN }}</span>
+</span></span><span style=display:flex><span>          <span style=color:#f92672>role-session-name</span>: <span style=color:#ae81ff>frontend-deploy-${{ github.run_id }}</span>
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span>      - <span style=color:#f92672>name</span>: <span style=color:#ae81ff>Package frontend release</span>
+</span></span><span style=display:flex><span>        <span style=color:#f92672>id</span>: <span style=color:#ae81ff>package</span>
+</span></span><span style=display:flex><span>        <span style=color:#f92672>run</span>: |<span style=color:#e6db74>
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>          release_id=&#34;${GITHUB_SHA}-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}&#34;
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>          archive=&#34;$RUNNER_TEMP/frontend.tar.gz&#34;
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>          checksum=&#34;$archive.sha256&#34;
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>          tar -C out -czf &#34;$archive&#34; .
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>          (cd &#34;$(dirname &#34;$archive&#34;)&#34; &amp;&amp; sha256sum &#34;$(basename &#34;$archive&#34;)&#34; &gt; &#34;$checksum&#34;)
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>          echo &#34;release_id=$release_id&#34; &gt;&gt; &#34;$GITHUB_OUTPUT&#34;
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>          echo &#34;archive=$archive&#34; &gt;&gt; &#34;$GITHUB_OUTPUT&#34;
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>          echo &#34;checksum=$checksum&#34; &gt;&gt; &#34;$GITHUB_OUTPUT&#34;</span>          
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span>      - <span style=color:#f92672>name</span>: <span style=color:#ae81ff>Upload release to S3</span>
+</span></span><span style=display:flex><span>        <span style=color:#f92672>env</span>:
+</span></span><span style=display:flex><span>          <span style=color:#f92672>RELEASE_ID</span>: <span style=color:#ae81ff>${{ steps.package.outputs.release_id }}</span>
+</span></span><span style=display:flex><span>          <span style=color:#f92672>ARCHIVE</span>: <span style=color:#ae81ff>${{ steps.package.outputs.archive }}</span>
+</span></span><span style=display:flex><span>          <span style=color:#f92672>CHECKSUM</span>: <span style=color:#ae81ff>${{ steps.package.outputs.checksum }}</span>
+</span></span><span style=display:flex><span>        <span style=color:#f92672>run</span>: |<span style=color:#e6db74>
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>          prefix=&#34;frontend/releases/$RELEASE_ID&#34;
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>          aws s3 cp &#34;$ARCHIVE&#34; &#34;s3://$FRONTEND_BUCKET_NAME/$prefix/frontend.tar.gz&#34;
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>          aws s3 cp &#34;$CHECKSUM&#34; &#34;s3://$FRONTEND_BUCKET_NAME/$prefix/frontend.tar.gz.sha256&#34;
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>          aws s3 cp ../infra/deploy/deploy-frontend-on-ec2.sh &#34;s3://$FRONTEND_BUCKET_NAME/$prefix/deploy-frontend-on-ec2.sh&#34;</span>          
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span>      - <span style=color:#f92672>name</span>: <span style=color:#ae81ff>Deploy release through SSM</span>
+</span></span><span style=display:flex><span>        <span style=color:#f92672>env</span>:
+</span></span><span style=display:flex><span>          <span style=color:#f92672>RELEASE_ID</span>: <span style=color:#ae81ff>${{ steps.package.outputs.release_id }}</span>
+</span></span><span style=display:flex><span>        <span style=color:#f92672>run</span>: |<span style=color:#e6db74>
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>          prefix=&#34;frontend/releases/$RELEASE_ID&#34;
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>          script_key=&#34;$prefix/deploy-frontend-on-ec2.sh&#34;
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>          command_json=$(jq -n \
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>            --arg bucket &#34;$FRONTEND_BUCKET_NAME&#34; \
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>            --arg script_key &#34;$script_key&#34; \
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>            --arg release_id &#34;$RELEASE_ID&#34; \
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>            --arg region &#34;$AWS_REGION&#34; \
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>            --arg public_url &#34;$FRONTEND_PUBLIC_URL&#34; \
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>            &#39;{commands: [
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>              (&#34;aws s3 cp --region &#34; + ($region|@sh) + &#34; s3://&#34; + ($bucket|@sh) + &#34;/&#34; + ($script_key|@sh) + &#34; /tmp/deploy-frontend-&#34; + ($release_id|@sh) + &#34;.sh&#34;),
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>              (&#34;sudo bash /tmp/deploy-frontend-&#34; + ($release_id|@sh) + &#34;.sh --region &#34; + ($region|@sh) + &#34; --bucket &#34; + ($bucket|@sh) + &#34; --artifact-key &#34; + ((&#34;frontend/releases/&#34; + $release_id + &#34;/frontend.tar.gz&#34;)|@sh) + &#34; --checksum-key &#34; + ((&#34;frontend/releases/&#34; + $release_id + &#34;/frontend.tar.gz.sha256&#34;)|@sh) + &#34; --release-id &#34; + ($release_id|@sh) + &#34; --public-url &#34; + ($public_url|@sh))
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>            ]}&#39;)
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>          command_id=$(aws ssm send-command \
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>            --document-name AWS-RunShellScript \
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>            --instance-ids &#34;$EC2_INSTANCE_ID&#34; \
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>            --parameters &#34;$command_json&#34; \
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>            --comment &#34;Deploy frontend $RELEASE_ID&#34; \
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>            --query &#34;Command.CommandId&#34; \
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>            --output text)
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>          for attempt in $(seq 1 60); do
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>            status=$(aws ssm get-command-invocation \
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>              --command-id &#34;$command_id&#34; \
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>              --instance-id &#34;$EC2_INSTANCE_ID&#34; \
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>              --query &#34;Status&#34; \
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>              --output text 2&gt;/dev/null || true)
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>            case &#34;$status&#34; in
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>              Success) exit 0 ;;
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>              Failed|Cancelled|TimedOut|Undeliverable|Terminated)
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>                aws ssm get-command-invocation --command-id &#34;$command_id&#34; --instance-id &#34;$EC2_INSTANCE_ID&#34; || true
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>                exit 1 ;;
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>            esac
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>            sleep 5
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>          done
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>          echo &#34;SSM command did not finish within 5 minutes: $command_id&#34; &gt;&amp;2
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>          exit 1</span>          
+</span></span></code></pre></div><h4 id=b-workflow-triển-khai-backend-ef-core-migration-bundle--auto-rollback-githubworkflowsdeploy-backendyml>B. Workflow Triển khai Backend, EF Core Migration Bundle & Auto-Rollback (<code>.github/workflows/deploy-backend.yml</code>)</h4><p>Workflow <a href=https://github.com/flwndyy/new-ai-exam-maker/blob/27c2ce71d8734176ac7d836255caf5087e4d9825/.github/workflows/deploy-backend.yml><code>deploy-backend.yml</code></a> biên dịch <code>ExamMaker.Api</code>, <code>ExamMaker.Worker</code> và <strong><code>efbundle</code> (EF Core Migration Bundle)</strong> ở chế độ self-contained <code>linux-arm64</code>, đẩy lên S3 và kích hoạt <a href=https://github.com/flwndyy/new-ai-exam-maker/blob/27c2ce71d8734176ac7d836255caf5087e4d9825/infra/deploy/deploy-on-ec2.sh><code>infra/deploy/deploy-on-ec2.sh</code></a> qua SSM Run Command:</p><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4><code class=language-yaml data-lang=yaml><span style=display:flex><span><span style=color:#f92672>name</span>: <span style=color:#ae81ff>Deploy backend</span>
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span><span style=color:#f92672>on</span>:
+</span></span><span style=display:flex><span>  <span style=color:#f92672>push</span>:
+</span></span><span style=display:flex><span>    <span style=color:#f92672>branches</span>: [<span style=color:#ae81ff>main]</span>
+</span></span><span style=display:flex><span>    <span style=color:#f92672>paths</span>:
+</span></span><span style=display:flex><span>      - <span style=color:#e6db74>&#34;backend/**&#34;</span>
+</span></span><span style=display:flex><span>      - <span style=color:#e6db74>&#34;infra/deploy/deploy-on-ec2.sh&#34;</span>
+</span></span><span style=display:flex><span>      - <span style=color:#e6db74>&#34;infra/deploy/rollback-backend.sh&#34;</span>
+</span></span><span style=display:flex><span>      - <span style=color:#e6db74>&#34;infra/deploy/setup-backend-cd.sh&#34;</span>
+</span></span><span style=display:flex><span>      - <span style=color:#e6db74>&#34;infra/deploy/verify-backend-cd.sh&#34;</span>
+</span></span><span style=display:flex><span>      - <span style=color:#e6db74>&#34;.github/workflows/deploy-backend.yml&#34;</span>
+</span></span><span style=display:flex><span>  <span style=color:#f92672>workflow_dispatch</span>:
+</span></span><span style=display:flex><span>    <span style=color:#f92672>inputs</span>:
+</span></span><span style=display:flex><span>      <span style=color:#f92672>create_rds_snapshot</span>:
+</span></span><span style=display:flex><span>        <span style=color:#f92672>description</span>: <span style=color:#e6db74>&#34;Take a manual RDS snapshot before running EF Core migrations (recommended for large schema changes)&#34;</span>
+</span></span><span style=display:flex><span>        <span style=color:#f92672>type</span>: <span style=color:#ae81ff>boolean</span>
+</span></span><span style=display:flex><span>        <span style=color:#f92672>required</span>: <span style=color:#66d9ef>false</span>
+</span></span><span style=display:flex><span>        <span style=color:#f92672>default</span>: <span style=color:#66d9ef>false</span>
+</span></span><span style=display:flex><span>      <span style=color:#f92672>skip_migrations</span>:
+</span></span><span style=display:flex><span>        <span style=color:#f92672>description</span>: <span style=color:#e6db74>&#34;Skip EF Core migration bundle execution (emergency code-only hotfix)&#34;</span>
+</span></span><span style=display:flex><span>        <span style=color:#f92672>type</span>: <span style=color:#ae81ff>boolean</span>
+</span></span><span style=display:flex><span>        <span style=color:#f92672>required</span>: <span style=color:#66d9ef>false</span>
+</span></span><span style=display:flex><span>        <span style=color:#f92672>default</span>: <span style=color:#66d9ef>false</span>
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span><span style=color:#f92672>permissions</span>:
+</span></span><span style=display:flex><span>  <span style=color:#f92672>contents</span>: <span style=color:#ae81ff>read</span>
+</span></span><span style=display:flex><span>  <span style=color:#f92672>id-token</span>: <span style=color:#ae81ff>write</span>
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span><span style=color:#f92672>concurrency</span>:
+</span></span><span style=display:flex><span>  <span style=color:#f92672>group</span>: <span style=color:#ae81ff>deploy-backend-main</span>
+</span></span><span style=display:flex><span>  <span style=color:#f92672>cancel-in-progress</span>: <span style=color:#66d9ef>false</span>
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span><span style=color:#f92672>env</span>:
+</span></span><span style=display:flex><span>  <span style=color:#f92672>AWS_REGION</span>: <span style=color:#ae81ff>ap-southeast-1</span>
+</span></span><span style=display:flex><span>  <span style=color:#f92672>AWS_BACKEND_ROLE_ARN</span>: <span style=color:#ae81ff>${{ vars.AWS_BACKEND_ROLE_ARN }}</span>
+</span></span><span style=display:flex><span>  <span style=color:#f92672>BACKEND_ARTIFACTS_BUCKET</span>: <span style=color:#ae81ff>${{ vars.BACKEND_ARTIFACTS_BUCKET }}</span>
+</span></span><span style=display:flex><span>  <span style=color:#f92672>EC2_TAG_NAME</span>: <span style=color:#ae81ff>aem-exammaker-ec2</span>
+</span></span><span style=display:flex><span>  <span style=color:#f92672>RDS_INSTANCE_ID</span>: <span style=color:#ae81ff>exammaker-dev-pg</span>
+</span></span><span style=display:flex><span>  <span style=color:#f92672>SSM_PREFIX</span>: <span style=color:#ae81ff>/exammaker/dev</span>
+</span></span><span style=display:flex><span>  <span style=color:#f92672>KEEP_RELEASES</span>: <span style=color:#e6db74>&#34;5&#34;</span>
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span><span style=color:#f92672>jobs</span>:
+</span></span><span style=display:flex><span>  <span style=color:#f92672>deploy</span>:
+</span></span><span style=display:flex><span>    <span style=color:#f92672>name</span>: <span style=color:#ae81ff>Deploy backend</span>
+</span></span><span style=display:flex><span>    <span style=color:#f92672>if</span>: <span style=color:#ae81ff>github.ref == &#39;refs/heads/main&#39;</span>
+</span></span><span style=display:flex><span>    <span style=color:#f92672>runs-on</span>: <span style=color:#ae81ff>ubuntu-latest</span>
+</span></span><span style=display:flex><span>    <span style=color:#f92672>timeout-minutes</span>: <span style=color:#ae81ff>30</span>
+</span></span><span style=display:flex><span>    <span style=color:#f92672>steps</span>:
+</span></span><span style=display:flex><span>      - <span style=color:#f92672>name</span>: <span style=color:#ae81ff>Check out source</span>
+</span></span><span style=display:flex><span>        <span style=color:#f92672>uses</span>: <span style=color:#ae81ff>actions/checkout@11d5960a326750d5838078e36cf38b85af677262</span> <span style=color:#75715e># v4</span>
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span>      - <span style=color:#f92672>name</span>: <span style=color:#ae81ff>Validate deployment configuration</span>
+</span></span><span style=display:flex><span>        <span style=color:#f92672>run</span>: |<span style=color:#e6db74>
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>          test -n &#34;$AWS_BACKEND_ROLE_ARN&#34; || { echo &#34;ERROR: Repository variable AWS_BACKEND_ROLE_ARN is required.&#34; &gt;&amp;2; exit 1; }
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>          test -n &#34;$BACKEND_ARTIFACTS_BUCKET&#34; || { echo &#34;ERROR: Repository variable BACKEND_ARTIFACTS_BUCKET is required.&#34; &gt;&amp;2; exit 1; }</span>          
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span>      - <span style=color:#f92672>name</span>: <span style=color:#ae81ff>Set up .NET SDK</span>
+</span></span><span style=display:flex><span>        <span style=color:#f92672>uses</span>: <span style=color:#ae81ff>actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9</span> <span style=color:#75715e># v4</span>
+</span></span><span style=display:flex><span>        <span style=color:#f92672>with</span>:
+</span></span><span style=display:flex><span>          <span style=color:#f92672>global-json-file</span>: <span style=color:#ae81ff>backend/global.json</span>
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span>      - <span style=color:#f92672>name</span>: <span style=color:#ae81ff>Restore backend solution for linux-arm64</span>
+</span></span><span style=display:flex><span>        <span style=color:#f92672>working-directory</span>: <span style=color:#ae81ff>backend</span>
+</span></span><span style=display:flex><span>        <span style=color:#f92672>run</span>: <span style=color:#ae81ff>dotnet restore ExamMaker.slnx -r linux-arm64</span>
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span>      - <span style=color:#f92672>name</span>: <span style=color:#ae81ff>Publish API and Worker (self-contained linux-arm64)</span>
+</span></span><span style=display:flex><span>        <span style=color:#f92672>working-directory</span>: <span style=color:#ae81ff>backend</span>
+</span></span><span style=display:flex><span>        <span style=color:#f92672>run</span>: |<span style=color:#e6db74>
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>          rm -rf dist/release
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>          mkdir -p dist/release
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>          dotnet publish src/ExamMaker.Api/ExamMaker.Api.csproj \
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>            -c Release -r linux-arm64 --self-contained true --no-restore \
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>            -o dist/release
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>          dotnet publish src/ExamMaker.Worker/ExamMaker.Worker.csproj \
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>            -c Release -r linux-arm64 --self-contained true --no-restore \
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>            -o dist/release</span>          
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span>      - <span style=color:#f92672>name</span>: <span style=color:#ae81ff>Build EF Core migration bundle (linux-arm64)</span>
+</span></span><span style=display:flex><span>        <span style=color:#f92672>working-directory</span>: <span style=color:#ae81ff>backend</span>
+</span></span><span style=display:flex><span>        <span style=color:#f92672>run</span>: |<span style=color:#e6db74>
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>          dotnet tool install --global dotnet-ef --version 10.0.4
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>          export PATH=&#34;$HOME/.dotnet/tools:$PATH&#34;
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>          dotnet ef migrations bundle \
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>            --project src/ExamMaker.Infrastructure/ExamMaker.Infrastructure.csproj \
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>            --startup-project src/ExamMaker.Infrastructure/ExamMaker.Infrastructure.csproj \
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>            --configuration Release \
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>            --self-contained \
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>            --target-runtime linux-arm64 \
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>            --output dist/release/efbundle \
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>            --force
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>          chmod +x dist/release/efbundle</span>          
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span>      - <span style=color:#f92672>name</span>: <span style=color:#ae81ff>Package release archive and checksum</span>
+</span></span><span style=display:flex><span>        <span style=color:#f92672>id</span>: <span style=color:#ae81ff>package</span>
+</span></span><span style=display:flex><span>        <span style=color:#f92672>run</span>: |<span style=color:#e6db74>
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>          SHORT_SHA=&#34;${GITHUB_SHA::12}&#34;
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>          TIMESTAMP=&#34;$(date -u +%Y%m%d%H%M%S)&#34;
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>          RELEASE_ID=&#34;${TIMESTAMP}-${SHORT_SHA}&#34;
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>          ARCHIVE_NAME=&#34;exammaker-backend-${RELEASE_ID}.tar.gz&#34;
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>          S3_KEY=&#34;backend/releases/${ARCHIVE_NAME}&#34;
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>          cp infra/deploy/deploy-on-ec2.sh backend/dist/release/deploy-on-ec2.sh
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>          chmod +x backend/dist/release/deploy-on-ec2.sh
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>          mkdir -p dist-artifacts
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>          tar -czf &#34;dist-artifacts/${ARCHIVE_NAME}&#34; -C backend/dist/release .
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>          (cd dist-artifacts &amp;&amp; sha256sum &#34;${ARCHIVE_NAME}&#34; &gt; &#34;${ARCHIVE_NAME}.sha256&#34;)
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>          echo &#34;release_id=${RELEASE_ID}&#34; &gt;&gt; &#34;$GITHUB_OUTPUT&#34;
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>          echo &#34;archive_name=${ARCHIVE_NAME}&#34; &gt;&gt; &#34;$GITHUB_OUTPUT&#34;
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>          echo &#34;s3_key=${S3_KEY}&#34; &gt;&gt; &#34;$GITHUB_OUTPUT&#34;</span>          
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span>      - <span style=color:#f92672>name</span>: <span style=color:#ae81ff>Save release archive as GitHub artifact</span>
+</span></span><span style=display:flex><span>        <span style=color:#f92672>uses</span>: <span style=color:#ae81ff>actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02</span> <span style=color:#75715e># v4.6.2</span>
+</span></span><span style=display:flex><span>        <span style=color:#f92672>with</span>:
+</span></span><span style=display:flex><span>          <span style=color:#f92672>name</span>: <span style=color:#ae81ff>backend-release-${{ steps.package.outputs.release_id }}</span>
+</span></span><span style=display:flex><span>          <span style=color:#f92672>path</span>: |<span style=color:#e6db74>
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>            dist-artifacts/${{ steps.package.outputs.archive_name }}
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>            dist-artifacts/${{ steps.package.outputs.archive_name }}.sha256</span>            
+</span></span><span style=display:flex><span>          <span style=color:#f92672>if-no-files-found</span>: <span style=color:#ae81ff>error</span>
+</span></span><span style=display:flex><span>          <span style=color:#f92672>overwrite</span>: <span style=color:#66d9ef>true</span>
+</span></span><span style=display:flex><span>          <span style=color:#f92672>retention-days</span>: <span style=color:#ae81ff>30</span>
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span>      - <span style=color:#f92672>name</span>: <span style=color:#ae81ff>Configure AWS credentials with OIDC</span>
+</span></span><span style=display:flex><span>        <span style=color:#f92672>uses</span>: <span style=color:#ae81ff>aws-actions/configure-aws-credentials@e3dd6a429d7300a6a4c196c26e071d42e0343502</span> <span style=color:#75715e># v4.0.2</span>
+</span></span><span style=display:flex><span>        <span style=color:#f92672>with</span>:
+</span></span><span style=display:flex><span>          <span style=color:#f92672>aws-region</span>: <span style=color:#ae81ff>${{ env.AWS_REGION }}</span>
+</span></span><span style=display:flex><span>          <span style=color:#f92672>role-to-assume</span>: <span style=color:#ae81ff>${{ vars.AWS_BACKEND_ROLE_ARN }}</span>
+</span></span><span style=display:flex><span>          <span style=color:#f92672>role-session-name</span>: <span style=color:#ae81ff>backend-deploy-${{ github.run_id }}</span>
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span>      - <span style=color:#f92672>name</span>: <span style=color:#ae81ff>Upload release archive and checksum to S3</span>
+</span></span><span style=display:flex><span>        <span style=color:#f92672>run</span>: |<span style=color:#e6db74>
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>          aws s3 cp &#34;dist-artifacts/${{ steps.package.outputs.archive_name }}&#34; \
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>            &#34;s3://${BACKEND_ARTIFACTS_BUCKET}/${{ steps.package.outputs.s3_key }}&#34; \
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>            --only-show-errors
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>          aws s3 cp &#34;dist-artifacts/${{ steps.package.outputs.archive_name }}.sha256&#34; \
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>            &#34;s3://${BACKEND_ARTIFACTS_BUCKET}/${{ steps.package.outputs.s3_key }}.sha256&#34; \
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>            --only-show-errors</span>          
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span>      - <span style=color:#f92672>name</span>: <span style=color:#ae81ff>Optional manual pre-migration RDS snapshot</span>
+</span></span><span style=display:flex><span>        <span style=color:#f92672>if</span>: <span style=color:#ae81ff>github.event_name == &#39;workflow_dispatch&#39; &amp;&amp; inputs.create_rds_snapshot == true</span>
+</span></span><span style=display:flex><span>        <span style=color:#f92672>run</span>: |<span style=color:#e6db74>
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>          SNAP_ID=&#34;exammaker-dev-pre-mig-${GITHUB_SHA::8}-$(date -u +%Y%m%d%H%M%S)&#34;
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>          echo &#34;==&gt; Creating manual pre-migration RDS snapshot &#39;${SNAP_ID}&#39;...&#34;
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>          aws rds create-db-snapshot \
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>            --region &#34;$AWS_REGION&#34; \
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>            --db-instance-identifier &#34;$RDS_INSTANCE_ID&#34; \
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>            --db-snapshot-identifier &#34;$SNAP_ID&#34; &gt;/dev/null
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>          echo &#34;==&gt; Waiting for RDS snapshot &#39;${SNAP_ID}&#39; to become available...&#34;
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>          aws rds wait db-snapshot-available \
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>            --region &#34;$AWS_REGION&#34; \
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>            --db-snapshot-identifier &#34;$SNAP_ID&#34;
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>          echo &#34;==&gt; Snapshot &#39;${SNAP_ID}&#39; is available.&#34;</span>          
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span>      - <span style=color:#f92672>name</span>: <span style=color:#ae81ff>Deploy release and run migrations on EC2 via SSM Run Command</span>
+</span></span><span style=display:flex><span>        <span style=color:#f92672>env</span>:
+</span></span><span style=display:flex><span>          <span style=color:#f92672>RELEASE_ID</span>: <span style=color:#ae81ff>${{ steps.package.outputs.release_id }}</span>
+</span></span><span style=display:flex><span>          <span style=color:#f92672>S3_KEY</span>: <span style=color:#ae81ff>${{ steps.package.outputs.s3_key }}</span>
+</span></span><span style=display:flex><span>          <span style=color:#f92672>SKIP_MIGRATIONS</span>: <span style=color:#ae81ff>${{ github.event_name == &#39;workflow_dispatch&#39; &amp;&amp; inputs.skip_migrations == true &amp;&amp; &#39;1&#39; || &#39;0&#39; }}</span>
+</span></span><span style=display:flex><span>        <span style=color:#f92672>run</span>: |<span style=color:#e6db74>
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>          EC2_INSTANCE_ID=&#34;$(aws ec2 describe-instances \
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>            --region &#34;$AWS_REGION&#34; \
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>            --filters &#34;Name=tag:Name,Values=${EC2_TAG_NAME}&#34; &#34;Name=instance-state-name,Values=running&#34; \
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>            --query &#34;Reservations[].Instances[] | sort_by(@, &amp;LaunchTime) | [-1].InstanceId&#34; \
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>            --output text | tr -d &#39;\r\n&#39;)&#34;
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>          if [ -z &#34;$EC2_INSTANCE_ID&#34; ] || [ &#34;$EC2_INSTANCE_ID&#34; = &#34;None&#34; ]; then
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>            echo &#34;ERROR: No running EC2 instance found with tag Name=&#39;${EC2_TAG_NAME}&#39; in ${AWS_REGION}.&#34; &gt;&amp;2
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>            exit 1
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>          fi
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>          BOOTSTRAP_CMD=&#34;$(cat &lt;&lt;EOF
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>          set -euo pipefail
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>          TMP_WORK=\$(mktemp -d /tmp/exammaker-deploy.XXXXXXXXXX)
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>          trap &#39;rm -rf &#34;\$TMP_WORK&#34;&#39; EXIT
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>          aws s3 cp &#34;s3://${BACKEND_ARTIFACTS_BUCKET}/${S3_KEY}&#34; &#34;\$TMP_WORK/release.tar.gz&#34; --region &#34;${AWS_REGION}&#34; --only-show-errors
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>          aws s3 cp &#34;s3://${BACKEND_ARTIFACTS_BUCKET}/${S3_KEY}.sha256&#34; &#34;\$TMP_WORK/release.tar.gz.sha256&#34; --region &#34;${AWS_REGION}&#34; --only-show-errors
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>          EXPECTED_SHA=\$(awk &#39;{print \$1}&#39; &#34;\$TMP_WORK/release.tar.gz.sha256&#34;)
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>          ACTUAL_SHA=\$(sha256sum &#34;\$TMP_WORK/release.tar.gz&#34; | awk &#39;{print \$1}&#39;)
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>          if [ &#34;\$EXPECTED_SHA&#34; != &#34;\$ACTUAL_SHA&#34; ]; then
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>            echo &#34;ERROR: SHA256 checksum mismatch for release archive.&#34; &gt;&amp;2
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>            exit 1
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>          fi
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>          tar -xzf &#34;\$TMP_WORK/release.tar.gz&#34; -C &#34;\$TMP_WORK&#34; ./deploy-on-ec2.sh
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>          chmod +x &#34;\$TMP_WORK/deploy-on-ec2.sh&#34;
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>          ARCHIVE_PATH=&#34;\$TMP_WORK/release.tar.gz&#34; \
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>          RELEASE_ID=&#34;${RELEASE_ID}&#34; \
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>          AWS_REGION=&#34;${AWS_REGION}&#34; \
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>          SSM_PREFIX=&#34;${SSM_PREFIX}&#34; \
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>          SKIP_MIGRATIONS=&#34;${SKIP_MIGRATIONS}&#34; \
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>          KEEP_RELEASES=&#34;${KEEP_RELEASES}&#34; \
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>            &#34;\$TMP_WORK/deploy-on-ec2.sh&#34;
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>          EOF
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>          )&#34;
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>          PARAMS_JSON=&#34;$(jq -nc --arg cmd &#34;$BOOTSTRAP_CMD&#34; &#39;{commands: [$cmd]}&#39;)&#34;
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>          COMMAND_ID=&#34;$(aws ssm send-command \
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>            --region &#34;$AWS_REGION&#34; \
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>            --document-name &#34;AWS-RunShellScript&#34; \
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>            --instance-ids &#34;$EC2_INSTANCE_ID&#34; \
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>            --comment &#34;Deploy backend release ${RELEASE_ID}&#34; \
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>            --timeout-seconds 600 \
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>            --parameters &#34;$PARAMS_JSON&#34; \
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>            --query &#34;Command.CommandId&#34; \
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>            --output text | tr -d &#39;\r\n&#39;)&#34;
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>          echo &#34;==&gt; Dispatched SSM Run Command (Release: ${RELEASE_ID}). Polling status...&#34;
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>          STATUS=&#34;Pending&#34;
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>          for _ in $(seq 1 120); do
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>            sleep 5
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>            INV_JSON=&#34;$(aws ssm get-command-invocation \
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>              --region &#34;$AWS_REGION&#34; \
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>              --command-id &#34;$COMMAND_ID&#34; \
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>              --instance-id &#34;$EC2_INSTANCE_ID&#34; \
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>              --output json 2&gt;/dev/null || echo &#39;{&#34;Status&#34;:&#34;Pending&#34;}&#39;)&#34;
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>            STATUS=&#34;$(jq -r &#39;.Status // &#34;Pending&#34;&#39; &lt;&lt;&lt;&#34;$INV_JSON&#34;)&#34;
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>            case &#34;$STATUS&#34; in
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>              Pending|InProgress|Delayed)
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>                continue
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>                ;;
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>              *)
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>                break
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>                ;;
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>            esac
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>          done
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>          echo &#34;==&gt; SSM Command finished with status: ${STATUS}&#34;
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>          echo &#34;--- STDOUT ---&#34;
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>          jq -r &#39;.StandardOutputContent // &#34;&#34;&#39; &lt;&lt;&lt;&#34;$INV_JSON&#34;
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>          STDERR_CONTENT=&#34;$(jq -r &#39;.StandardErrorContent // &#34;&#34;&#39; &lt;&lt;&lt;&#34;$INV_JSON&#34;)&#34;
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>          if [ -n &#34;$STDERR_CONTENT&#34; ]; then
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>            echo &#34;--- STDERR ---&#34; &gt;&amp;2
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>            printf &#39;%s\n&#39; &#34;$STDERR_CONTENT&#34; &gt;&amp;2
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>          fi
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>          if [ &#34;$STATUS&#34; != &#34;Success&#34; ]; then
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>            echo &#34;ERROR: Backend deployment failed on EC2 (SSM status=${STATUS}).&#34; &gt;&amp;2
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>            exit 1
+</span></span></span><span style=display:flex><span><span style=color:#e6db74>          fi</span>          
+</span></span></code></pre></div><hr><h3 id=5-khởi-tạo-schema-dữ-liệu-danh-mục-catalog-seed--bootstrap-admin-đầu-tiên>5. Khởi tạo Schema, Dữ liệu Danh mục (Catalog Seed) & Bootstrap Admin Đầu tiên</h3><h4 id=a-tự-động-chạy-migration--seed-danh-mục-gdpt-2018-qua-efbundle>A. Tự động chạy Migration & Seed Danh mục GDPT 2018 qua <code>efbundle</code></h4><p>Trong bước triển khai Backend trên EC2, script <code>deploy-on-ec2.sh</code> đọc chuỗi kết nối <code>/exammaker/dev/ConnectionStrings/ExamMaker</code> từ SSM Parameter Store vào biến môi trường trong bộ nhớ và chạy <code>./efbundle</code> <strong>trước khi</strong> chuyển symlink <code>/opt/exammaker/current</code>:</p><ul><li>Khởi tạo đầy đủ <strong>13 bảng nghiệp vụ</strong> cùng các trigger đóng băng snapshot đề thi (<code>exam_version_questions</code>), composite FK và partial unique index.</li><li>Tự động <strong>seed danh mục chuẩn GDPT 2018</strong> (từ <a href=https://github.com/flwndyy/new-ai-exam-maker/blob/27c2ce71d8734176ac7d836255caf5087e4d9825/docs/catalog-seed-draft.md><code>docs/catalog-seed-draft.md</code></a>) gồm <strong>4 tổ chuyên môn</strong>, <strong>4 môn học</strong> (<em>Toán, Vật lí, Hóa học, Sinh học</em>) và <strong>82 chương</strong> từ khối 10 đến khối 12.</li><li>Sau khi <code>efbundle</code> hoàn tất và đổi symlink, script khởi động lại <code>exammaker-api</code> & <code>exammaker-worker</code>, đồng thời kiểm tra <code>curl -fsS http://127.0.0.1:5000/health</code> trong 30 giây (nếu thất bại sẽ tự động rollback symlink về bản liền trước).</li></ul><h4 id=b-tạo-tài-khoản-quản-trị-viên-đầu-tiên-exammakerbootstrap--đặc-tả-dự-án-mục-33>B. Tạo Tài khoản Quản trị viên Đầu tiên (<code>ExamMaker.Bootstrap</code> — đặc tả dự án mục 3.3)</h4><p>Vì Cognito User Pool đã tắt tự đăng ký (<code>AllowAdminCreateUserOnly = true</code>) và không có API công khai nào cho phép tự nâng quyền, tài khoản <strong>Admin đầu tiên</strong> được khởi tạo một lần duy nhất bằng công cụ CLI chuyên biệt <code>tools/ExamMaker.Bootstrap</code> (<a href=https://github.com/flwndyy/new-ai-exam-maker/blob/27c2ce71d8734176ac7d836255caf5087e4d9825/docs/a4-user-management.md><code>docs/a4-user-management.md</code></a>):</p><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4><code class=language-powershell data-lang=powershell><span style=display:flex><span><span style=color:#75715e># Chạy một lần từ máy người triển khai (hoặc trên EC2) đã cấu hình kết nối DB &amp; Cognito</span>
+</span></span><span style=display:flex><span>$env:Bootstrap__Email = Read-Host <span style=color:#e6db74>&#34;Email admin co the nhan thu&#34;</span>
+</span></span><span style=display:flex><span>$env:Bootstrap__FullName = Read-Host <span style=color:#e6db74>&#34;Ho ten admin&#34;</span>
+</span></span><span style=display:flex><span>dotnet run --project backend/tools/ExamMaker.Bootstrap
+</span></span><span style=display:flex><span>Remove-Item Env<span style=color:#960050;background-color:#1e0010>:</span>Bootstrap__Email, Env<span style=color:#960050;background-color:#1e0010>:</span>Bootstrap__FullName -ErrorAction SilentlyContinue
+</span></span></code></pre></div><ul><li>Công cụ kiểm tra khóa advisory PostgreSQL và chỉ cho phép chạy khi trong bảng <code>users</code> <strong>chưa có bất kỳ admin nào</strong>.</li><li>Tự động gọi <code>AdminCreateUser</code> trên Cognito (gửi mật khẩu tạm qua email), gán user vào group <code>admin</code>, đồng thời ghi bản ghi <code>users</code> (<code>role = 'admin'</code>, <code>is_active = true</code>) và <code>audit_logs</code> trong cùng một transaction.</li><li>Admin đăng nhập lần đầu qua Cognito Managed Login tại <code>https://app.&lt;your-domain>/</code>, đổi mật khẩu tạm, sau đó sử dụng giao diện <code>/admin/users</code> để tạo tài khoản cho các Tổ trưởng chuyên môn (<code>head</code>) và Giáo viên (<code>teacher</code>).</li></ul><div class="notices tip"><p><strong>Checklist hoàn tất Bước 5.10:</strong></p><ol><li>Tên miền <code>https://app.&lt;your-domain>/</code> phản hồi HTTPS hợp lệ qua Nginx/Certbot kèm đầy đủ 4 security headers và timer gia hạn tự động <code>certbot-renew.timer</code>.</li><li>Hai dịch vụ <code>exammaker-api.service</code> (<code>127.0.0.1:5000</code>) và <code>exammaker-worker.service</code> chạy ổn định, nạp cấu hình từ <code>/exammaker/dev</code>.</li><li><code>efbundle</code> đã khởi tạo 13 bảng + seed 4 tổ / 4 môn / 82 chương, và tài khoản Admin đầu tiên đã được bootstrap thành công.</li></ol></div><p>Các YAML trên được chép đầy đủ từ revision <code>27c2ce7</code> của repository dự án, không phải workflow của website báo cáo này. Thay repository variables theo môi trường triển khai; không dùng bước <code>run:</code> chỉ có comment làm bằng chứng đã deploy. CI và hai workflow deploy được trigger riêng khi push vào <code>main</code>; hiện không có quan hệ chờ CI tự động bằng <code>needs</code>/<code>workflow_run</code> giữa chúng.</p><p>Xem ảnh host tại <a href=/fcj-workshop-template/vi/5-workshop/5.9-ec2-ssm-runtime/>mục 5.9</a> và ảnh bucket tại <a href=/fcj-workshop-template/vi/5-workshop/5.4-iam-and-s3/>mục 5.4</a>. Kết quả Actions được dẫn tại <a href=../5.13-operational-evidence/>mục 5.13</a>; không dùng lại cùng ảnh như một lần kiểm thử mới.</p><footer class=footline></footer></div></div><div id=navigation><a class="nav nav-prev" href=/fcj-workshop-template/vi/5-workshop/5.9-ec2-ssm-runtime/ title="Thiết lập Máy chủ EC2, EBS, Elastic IP & SSM Runtime"><i class="fa fa-chevron-left"></i></a>
+<a class="nav nav-next" href=/fcj-workshop-template/vi/5-workshop/5.11-cloudwatch-and-sns/ title="Thiết lập Cảnh báo Amazon SNS & Giám sát CloudWatch" style=margin-right:0><i class="fa fa-chevron-right"></i></a></div></section><div style=left:-1000px;overflow:scroll;position:absolute;top:-1000px;border:none;box-sizing:content-box;height:200px;margin:0;padding:0;width:200px><div style=border:none;box-sizing:content-box;height:200px;margin:0;padding:0;width:200px></div></div><script src=/fcj-workshop-template/js/clipboard.min.js?1796056127></script><script src=/fcj-workshop-template/js/perfect-scrollbar.min.js?1796056127></script><script src=/fcj-workshop-template/js/perfect-scrollbar.jquery.min.js?1796056127></script><script src=/fcj-workshop-template/js/jquery.sticky.js?1796056127></script><script src=/fcj-workshop-template/js/featherlight.min.js?1796056127></script><script src=/fcj-workshop-template/js/highlight.pack.js?1796056127></script><script>hljs.initHighlightingOnLoad()</script><script src=/fcj-workshop-template/js/modernizr.custom-3.6.0.js?1796056127></script><script src=/fcj-workshop-template/js/learn.js?1796056127></script><script src=/fcj-workshop-template/js/hugo-learn.js?1796056127></script><link href=/fcj-workshop-template/mermaid/mermaid.css?1796056127 rel=stylesheet><script src=/fcj-workshop-template/mermaid/mermaid.js?1796056127></script><script>mermaid.initialize({startOnLoad:!0})</script><script>(function(e,t,n,s,o,i,a){e.GoogleAnalyticsObject=o,(e[o]=e[o]||function(){(e[o].q=e[o].q||[]).push(arguments)},e[o].l=1*new Date),(i=t.createElement(n),a=t.getElementsByTagName(n)[0]),i.async=1,i.src=s,a.parentNode.insertBefore(i,a)})(window,document,"script","https://www.google-analytics.com/analytics.js","ga"),ga("create","UA-158079754-2","auto"),ga("send","pageview")</script></body></html>
