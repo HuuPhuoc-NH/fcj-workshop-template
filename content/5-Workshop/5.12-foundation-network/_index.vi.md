@@ -1,0 +1,50 @@
+---
+title: "Bằng chứng mạng và bảo mật nền tảng"
+weight: 12
+chapter: false
+pre: " <b> 5.12. </b> "
+---
+
+# Bằng chứng mạng và bảo mật nền tảng
+
+Phần này ghi lại nền tảng mạng AWS của O2: VPC `aem-demo-vpc`, subnet public/private, route table tách biệt, không dùng NAT Gateway và Security Group theo nguyên tắc least privilege.
+
+## VPC, subnet và định tuyến
+
+- **VPC:** `aem-demo-vpc`, CIDR `10.20.0.0/16`.
+- **Subnet:** `aem-public-a`, `aem-private-a` và `aem-private-b`.
+- **Public route table:** route mặc định `0.0.0.0/0` đi qua Internet Gateway; private route table chỉ giữ route nội bộ VPC.
+- **Tối ưu chi phí:** danh sách NAT Gateway trống, đúng với kiến trúc không NAT.
+
+![Chi tiết aem-demo-vpc](/fcj-workshop-template/images/5.12_1-vpc.png)
+
+*Hình 5.12-1. Chi tiết VPC.*
+
+![Public route table](/fcj-workshop-template/images/5.12_3-public-route-table-details.png)
+
+*Hình 5.12-2. Public route table và route qua Internet Gateway.*
+
+![Private route table](/fcj-workshop-template/images/5.12_4-private-route-table-details.png)
+
+*Hình 5.12-3. Private route table chỉ có route nội bộ.*
+
+## Bằng chứng Security Group
+
+- `aem-ec2-sg` chỉ mở HTTP/HTTPS; không mở SSH port 22.
+- `aem-rds-sg` chỉ cho phép PostgreSQL 5432 từ `aem-ec2-sg`.
+
+![Rule của EC2 Security Group](/fcj-workshop-template/images/5.12_5-ec2-security-group-rules.png)
+
+*Hình 5.12-4. Rule của EC2 Security Group.*
+
+![Rule của RDS Security Group](/fcj-workshop-template/images/5.12_6-rds-security-group-rules.png)
+
+*Hình 5.12-5. RDS PostgreSQL chỉ nhận kết nối từ EC2 Security Group.*
+
+## Bằng chứng trong repository
+
+Implementation và runbook nằm trong `docs/aws-o2-vpc-security-groups.md` và `infra/`; tài liệu không chứa ID hoặc ARN thật cần che giấu.
+
+![Tài liệu repository](/fcj-workshop-template/images/5.12_7-github-docs.png)
+
+*Hình 5.12-6. Tài liệu repository và thư mục hạ tầng.*

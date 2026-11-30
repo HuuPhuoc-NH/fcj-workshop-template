@@ -23,3 +23,8 @@ Workshop này dùng đúng cấu trúc sáu phần mà nhóm đã thống nhất
 9. [IAM Roles và S3 Artifact Bucket](5.9-iam-and-s3-cd/)
 10. [Kiểm thử, xác thực và demo](5.10-testing-and-demo/)
 11. [Dọn dẹp](5.11-cleanup/)
+12. [Bằng chứng mạng và bảo mật nền tảng](5.12-foundation-network/)
+13. [EC2, EBS, Elastic IP và SSM Runtime](5.13-ec2-ssm-runtime/)
+14. [Domain, S3 và kiến trúc phân phối](5.14-domain-s3-delivery/)
+15. [GitHub OIDC và CI/CD](5.15-github-oidc-cicd/)
+16. [Xác thực và kiểm tra Cognito](5.16-cognito-auth-verification/)
